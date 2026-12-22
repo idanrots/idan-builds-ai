@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>עידן בונה עם AI — אתרים קטנים וחינמיים</title>
+<title>בונה עם AI — אתרים קטנים וחינמיים</title>
 <meta name="description" content="בכל סרטון אתר קטן וחינמי שאפשר להשתמש בו מיד. כלי מס' 1: הפתעת גירוד. כלי מס' 2: גלגל החלטות — מה אוכלים היום?">
 <style>
   :root{
@@ -248,14 +248,14 @@
 <div class="wrap">
 
   <div class="topbar">
-    <div class="brand"><span class="ticket-no">№ 001</span><span data-i18n="brand">עידן בונה עם AI</span></div>
+    <div class="brand"><span class="ticket-no">№ 001</span><span data-i18n="brand">בונה עם AI</span></div>
     <button class="lang-btn" id="langBtn" type="button">EN</button>
   </div>
 
   <header class="hero">
     <div class="stamp" data-i18n="stamp">חינם!<br>בלי הרשמה</div>
     <div class="kicker" data-i18n="kicker">סדרת מיני־אתרים מהטיקטוק</div>
-    <h1><span data-i18n="titleA">עידן בונה עם</span> <span class="ai">AI</span></h1>
+    <h1><span data-i18n="titleA">בונה עם</span> <span class="ai">AI</span></h1>
     <p class="lead" data-i18n="lead">בכל סרטון אני בונה אתר קטן וחינמי שאפשר להשתמש בו מיד — בלי הרשמה ובלי תשלום. נסו, שתפו, והציעו בתגובות מה לבנות בסרטון הבא.</p>
     <div class="meta">
       <span class="chip" data-i18n="chip1">אתר חדש בכל סרטון</span>
@@ -430,7 +430,7 @@
     <h2 data-i18n="ctaTitle">מה לבנות בסרטון הבא?</h2>
     <p data-i18n="ctaText">עקבו בטיקטוק, כתבו בתגובות רעיון לאתר קטן ושימושי — ואולי הוא יהיה הכלי הבא כאן, חינם לכולם.</p>
     <!-- TODO: replace href="#" with the real TikTok profile URL once the account exists -->
-    <a class="btn btn-red" id="tiktokBtn" href="https://www.tiktok.com/@idan.builds.ai" target="_blank" rel="noopener" data-i18n="ctaBtn">עקבו בטיקטוק</a>
+    <a class="btn btn-red" id="tiktokBtn" href="https://www.tiktok.com/@bona.im.ai" target="_blank" rel="noopener" data-i18n="ctaBtn">עקבו בטיקטוק</a>
   </section>
 
   <footer data-i18n="footer">נבנה עם AI, בערב אחד. כל הכלים חינמיים — בלי הרשמה ובלי תשלום.</footer>
@@ -442,8 +442,8 @@
 
   var I18N = {
     he: {
-      brand:"עידן בונה עם AI", stamp:"חינם!<br>בלי הרשמה",
-      kicker:"סדרת מיני־אתרים מהטיקטוק", titleA:"עידן בונה עם",
+      brand:"בונה עם AI", stamp:"חינם!<br>בלי הרשמה",
+      kicker:"סדרת מיני־אתרים מהטיקטוק", titleA:"בונה עם",
       lead:"בכל סרטון אני בונה אתר קטן וחינמי שאפשר להשתמש בו מיד — בלי הרשמה ובלי תשלום. נסו, שתפו, והציעו בתגובות מה לבנות בסרטון הבא.",
       chip1:"אתר חדש בכל סרטון", chip2:"חינם לגמרי", chip3:"הקהל בוחר את הבא",
       navTool1:"🎁 הפתעת גירוד", navNo1:"כלי מס׳ 1", navTool2:"🎡 מה אוכלים היום?", navNo2:"כלי מס׳ 2",
@@ -485,8 +485,8 @@
       events:{birthday:"🎂 יום הולדת", love:"❤️ אהבה", thanks:"🙏 תודה", just:"✨ סתם כי בא לי"}
     },
     en: {
-      brand:"Idan Builds with AI", stamp:"FREE!<br>No signup",
-      kicker:"A mini-sites series from TikTok", titleA:"Idan Builds with",
+      brand:"Building with AI", stamp:"FREE!<br>No signup",
+      kicker:"A mini-sites series from TikTok", titleA:"Building with",
       lead:"In every video I build a small, free website you can use right away — no signup, no payment. Try it, share it, and suggest in the comments what to build next.",
       chip1:"A new site every video", chip2:"Completely free", chip3:"The audience picks the next one",
       navTool1:"🎁 Scratch Surprise", navNo1:"Tool № 1", navTool2:"🎡 What are we eating?", navNo2:"Tool № 2",
@@ -983,8 +983,8 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
     document.title = lang === "he"
-      ? "עידן בונה עם AI — אתרים קטנים וחינמיים"
-      : "Idan Builds with AI — small free websites";
+      ? "בונה עם AI — אתרים קטנים וחינמיים"
+      : "Building with AI — small free websites";
     Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
       var val = t(el.getAttribute("data-i18n"));
       if (val) el.innerHTML = val;
