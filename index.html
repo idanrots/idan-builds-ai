@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עידן בונה עם AI — אתרים קטנים וחינמיים</title>
+<meta name="description" content="בכל סרטון אתר קטן וחינמי שאפשר להשתמש בו מיד. כלי מס' 1: הפתעת גירוד. כלי מס' 2: גלגל החלטות — מה אוכלים היום?">
+<style>
+  :root{
+    --cream:#f3e8cf; --paper:#fff8ea; --paper2:#fbf0d8;
+    --ink:#1b1813; --ink-soft:#4a4335;
+    --red:#bf3527; --red-dark:#99271c;
+    --gold:#d9a441; --gold-light:#eec26a; --gold-dark:#a97a24;
+    --line:#1b1813;
+    --shadow:6px 6px 0 var(--ink);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Assistant","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(217,164,65,.20) 0 90px, transparent 91px),
+      radial-gradient(circle at 88% 22%, rgba(191,53,39,.12) 0 70px, transparent 71px),
+      repeating-linear-gradient(0deg, rgba(27,24,19,.025) 0 1px, transparent 1px 5px),
+      var(--cream);
+    line-height:1.55;
+  }
+  h1,h2,h3,.display{font-family:"Secular One","Arial Black","Assistant",system-ui,sans-serif; line-height:1.12; margin:0}
+  a{color:inherit}
+  .wrap{max-width:1040px; margin:0 auto; padding:22px 18px 64px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:6px 2px 18px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.02em}
+  .brand .ticket-no{border:2px solid var(--ink); background:var(--paper); padding:2px 10px; box-shadow:3px 3px 0 var(--ink); font-size:.85rem}
+  .lang-btn{
+    border:2px solid var(--ink); background:var(--paper); color:var(--ink);
+    font:inherit; font-weight:800; padding:6px 14px; cursor:pointer; box-shadow:3px 3px 0 var(--ink);
+  }
+  .lang-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; background:var(--paper); border:3px solid var(--ink);
+    box-shadow:var(--shadow); padding:42px 30px 34px; overflow:hidden;
+  }
+  .hero::before{ /* perforated edge */
+    content:""; position:absolute; inset-inline:0; top:0; height:14px;
+    background:radial-gradient(circle at 10px 0, var(--cream) 7px, transparent 8px);
+    background-size:26px 14px; background-repeat:repeat-x;
+  }
+  .stamp{
+    position:absolute; top:34px; inset-inline-end:22px; transform:rotate(8deg);
+    border:3px double var(--red); color:var(--red); font-weight:900;
+    padding:6px 12px; border-radius:6px; text-align:center; font-size:.95rem;
+    background:rgba(255,248,234,.75); pointer-events:none;
+  }
+  .kicker{font-weight:900; color:var(--red); letter-spacing:.06em; margin-bottom:8px}
+  .hero h1{font-size:clamp(2.4rem,7vw,4.3rem)}
+  .hero h1 .ai{color:var(--red)}
+  .hero p.lead{font-size:clamp(1.05rem,2.6vw,1.35rem); max-width:34em; margin:16px 0 0; color:var(--ink-soft)}
+  .hero .meta{display:flex; flex-wrap:wrap; gap:10px; margin-top:22px}
+  .chip{border:2px dashed var(--ink); background:var(--paper2); padding:4px 12px; font-weight:800; font-size:.92rem}
+  .cutline{display:flex; align-items:center; gap:10px; margin:30px 2px; color:var(--ink-soft); font-size:.85rem}
+  .cutline::before,.cutline::after{content:""; flex:1; border-top:2px dashed rgba(27,24,19,.45)}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--paper); border:3px solid var(--ink); box-shadow:var(--shadow); padding:28px 26px}
+  .card-head{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:6px}
+  .tool-no{
+    background:var(--ink); color:var(--paper); font-weight:900; padding:3px 12px;
+    transform:rotate(-2deg); display:inline-block;
+  }
+  .card h2{font-size:clamp(1.7rem,4.5vw,2.4rem)}
+  .card .sub{color:var(--ink-soft); margin:4px 0 20px}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:26px}
+  @media (max-width:760px){ .grid{grid-template-columns:1fr} .stamp{position:static; display:inline-block; margin-bottom:14px} }
+
+  label{display:block; font-weight:900; margin:16px 0 8px}
+  label:first-child{margin-top:0}
+  .events{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .events button{
+    font:inherit; font-weight:800; text-align:center; cursor:pointer;
+    border:2px solid var(--ink); background:var(--paper2); padding:10px 6px;
+  }
+  .events button[aria-pressed="true"]{background:var(--gold-light); box-shadow:3px 3px 0 var(--ink)}
+  input[type="text"], textarea{
+    width:100%; font:inherit; color:var(--ink); background:#fffdf6;
+    border:2px solid var(--ink); padding:11px 12px; border-radius:0;
+  }
+  textarea{min-height:96px; resize:vertical}
+  input:focus, textarea:focus, button:focus-visible, a:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+
+  .btn{
+    display:inline-block; font:inherit; font-weight:900; cursor:pointer; text-decoration:none;
+    border:3px solid var(--ink); padding:12px 20px; box-shadow:4px 4px 0 var(--ink);
+    background:var(--paper); color:var(--ink); text-align:center;
+  }
+  .btn:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink)}
+  .btn-red{background:var(--red); color:#fff8ea}
+  .btn-gold{background:var(--gold-light)}
+  .btn-block{display:block; width:100%; margin-top:20px; font-size:1.1rem}
+  .share-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+  .share-row .btn{flex:1; min-width:150px}
+  .link-box{margin-top:18px; border:2px dashed var(--ink); background:var(--paper2); padding:14px}
+  .link-box[hidden]{display:none}
+  .link-box input{font-size:.85rem; direction:ltr; text-align:left}
+  .hint{font-size:.9rem; color:var(--ink-soft); margin-top:10px}
+  .copied{color:var(--red-dark); font-weight:900}
+
+  /* ---------- scratch card ---------- */
+  .preview-label{font-weight:900; margin-bottom:10px}
+  .envelope{
+    position:relative; border:3px solid var(--ink); background:var(--paper2);
+    min-height:330px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; padding:26px 18px; text-align:center; overflow:hidden;
+  }
+  .envelope::before{
+    content:""; position:absolute; top:0; inset-inline:0; height:110px;
+    background:linear-gradient(to bottom, rgba(217,164,65,.55), rgba(217,164,65,0));
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    border-bottom:2px dashed rgba(27,24,19,.35);
+  }
+  .seal{
+    width:74px; height:74px; border-radius:50%; background:var(--red); color:#fff8ea;
+    display:flex; align-items:center; justify-content:center; font-size:1.7rem; font-weight:900;
+    border:3px solid var(--red-dark); box-shadow:3px 3px 0 rgba(27,24,19,.35); z-index:1;
+  }
+  .scratch-wrap{
+    position:relative; border:3px solid var(--ink); background:#fffdf6;
+    min-height:330px; overflow:hidden; box-shadow:inset 0 0 0 6px var(--paper2);
+  }
+  .reveal{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:28px 22px; gap:8px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(238,194,106,.5) 0 46px, transparent 47px),
+      radial-gradient(circle at 85% 80%, rgba(191,53,39,.16) 0 52px, transparent 53px),
+      #fffdf6;
+  }
+  .reveal .for{font-weight:900; color:var(--red); letter-spacing:.04em}
+  .reveal .msg{font-size:clamp(1.5rem,4.6vw,2.2rem); font-weight:900; overflow-wrap:anywhere}
+  .reveal .event-tag{border:2px dashed var(--ink); padding:2px 12px; font-weight:800; background:var(--paper2)}
+  #scratchCanvas{
+    position:absolute; inset:0; width:100%; height:100%;
+    touch-action:none; cursor:crosshair; transition:opacity .6s ease;
+  }
+  #scratchCanvas.done{opacity:0; pointer-events:none}
+  .confetti{position:absolute; width:9px; height:14px; top:-20px; z-index:5; pointer-events:none;
+    animation:fall var(--dur,2.4s) ease-in forwards}
+  @keyframes fall{
+    to{transform:translate(var(--dx,0), 420px) rotate(var(--rot,540deg)); opacity:.9}
+  }
+  .recipient-actions{margin-top:16px; display:flex; gap:10px; flex-wrap:wrap}
+  .recipient-actions .btn{flex:1; min-width:180px}
+
+  /* ---------- coming soon / receipt list ---------- */
+  .receipt{margin-top:34px}
+  .receipt ul{list-style:none; margin:14px 0 0; padding:0}
+  .receipt li{
+    display:flex; justify-content:space-between; gap:14px; align-items:baseline;
+    padding:13px 2px; border-bottom:2px dashed rgba(27,24,19,.35); font-size:1.08rem;
+  }
+  .receipt li:last-child{border-bottom:none}
+  .receipt .n{font-weight:900; color:var(--red)}
+  .receipt .soon{font-weight:900; color:var(--gold-dark); white-space:nowrap}
+  .receipt .total{display:flex; justify-content:space-between; border-top:3px solid var(--ink); margin-top:8px; padding-top:12px; font-weight:900; font-size:1.15rem}
+
+  /* ---------- CTA / footer ---------- */
+  .cta{margin-top:34px; text-align:center; background:var(--ink); color:var(--paper); border:3px solid var(--ink); box-shadow:6px 6px 0 var(--red); padding:36px 24px}
+  .cta h2{font-size:clamp(1.8rem,5vw,2.6rem)}
+  .cta p{color:#e9dfc9; max-width:36em; margin:12px auto 22px}
+  .cta .btn{box-shadow:4px 4px 0 var(--red)}
+  footer{text-align:center; color:var(--ink-soft); margin-top:34px; font-size:.92rem}
+  [hidden]{display:none !important}
+
+  /* ---------- tool nav ---------- */
+  .tool-nav{display:flex; gap:12px; flex-wrap:wrap; margin:0 0 26px}
+  .tool-nav a{
+    flex:1; min-width:220px; text-decoration:none; font-weight:900; font-size:1.05rem;
+    border:3px solid var(--ink); background:var(--paper); padding:13px 16px;
+    box-shadow:4px 4px 0 var(--ink); display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .tool-nav a:hover{background:var(--gold-light)}
+  .tool-nav a:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink)}
+  .tool-nav .n{background:var(--red); color:#fff8ea; padding:1px 10px; transform:rotate(-2deg); white-space:nowrap}
+  .next-tool{margin-top:22px; border-top:2px dashed rgba(27,24,19,.4); padding-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+  .next-tool .lbl{font-weight:800; color:var(--ink-soft)}
+
+  /* ---------- decision wheel (tool #2) ---------- */
+  .wheel-card{margin-top:34px}
+  .wheel-stage{position:relative; max-width:440px; margin:6px auto 0; padding-top:26px}
+  .wheel-pointer{
+    position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:3;
+    width:0; height:0; border-inline:17px solid transparent; border-top:30px solid var(--red);
+    filter:drop-shadow(2px 2px 0 var(--ink));
+  }
+  .wheel-frame{
+    position:relative; border:3px solid var(--ink); border-radius:50%;
+    box-shadow:6px 6px 0 var(--ink); background:var(--paper2); overflow:hidden;
+    aspect-ratio:1/1;
+  }
+  #wheelCanvas{display:block; width:100%; height:100%}
+  .wheel-hub{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:2;
+    width:76px; height:76px; border-radius:50%; background:var(--red); color:#fff8ea;
+    border:3px solid var(--ink); display:flex; align-items:center; justify-content:center;
+    font-size:1.9rem; font-weight:900; box-shadow:3px 3px 0 rgba(27,24,19,.4); pointer-events:none;
+  }
+  .wheel-result{
+    margin:20px auto 0; max-width:440px; text-align:center; min-height:64px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .wheel-result .stamp-result{
+    border:3px double var(--red); color:var(--red); font-weight:900; border-radius:6px;
+    padding:8px 20px; font-size:clamp(1.3rem,4.5vw,1.8rem); transform:rotate(-2deg);
+    background:rgba(255,248,234,.85);
+  }
+  .wheel-result .waiting{color:var(--ink-soft); font-weight:800}
+  .opt-rows{display:flex; flex-direction:column; gap:9px; margin-top:8px}
+  .opt-row{display:flex; gap:9px; align-items:stretch}
+  .opt-row input{flex:1}
+  .opt-del{
+    font:inherit; font-weight:900; cursor:pointer; border:2px solid var(--ink);
+    background:var(--paper2); color:var(--red-dark); padding:0 14px;
+  }
+  .opt-del:hover{background:var(--red); color:#fff8ea}
+  .opt-del:disabled{opacity:.35; cursor:not-allowed}
+  .wheel-shared{
+    border:2px dashed var(--red); background:var(--paper2); padding:12px 16px;
+    font-weight:900; text-align:center; margin-bottom:18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand"><span class="ticket-no">№ 001</span><span data-i18n="brand">עידן בונה עם AI</span></div>
+    <button class="lang-btn" id="langBtn" type="button">EN</button>
+  </div>
+
+  <header class="hero">
+    <div class="stamp" data-i18n="stamp">חינם!<br>בלי הרשמה</div>
+    <div class="kicker" data-i18n="kicker">סדרת מיני־אתרים מהטיקטוק</div>
+    <h1><span data-i18n="titleA">עידן בונה עם</span> <span class="ai">AI</span></h1>
+    <p class="lead" data-i18n="lead">בכל סרטון אני בונה אתר קטן וחינמי שאפשר להשתמש בו מיד — בלי הרשמה ובלי תשלום. נסו, שתפו, והציעו בתגובות מה לבנות בסרטון הבא.</p>
+    <div class="meta">
+      <span class="chip" data-i18n="chip1">אתר חדש בכל סרטון</span>
+      <span class="chip" data-i18n="chip2">חינם לגמרי</span>
+      <span class="chip" data-i18n="chip3">הקהל בוחר את הבא</span>
+    </div>
+  </header>
+
+  <div class="cutline" aria-hidden="true">✂</div>
+
+  <nav class="tool-nav" aria-label="Tools">
+    <a href="#tool1"><span data-i18n="navTool1">🎁 הפתעת גירוד</span><span class="n" data-i18n="navNo1">כלי מס׳ 1</span></a>
+    <a href="#tool2"><span data-i18n="navTool2">🎡 מה אוכלים היום?</span><span class="n" data-i18n="navNo2">כלי מס׳ 2</span></a>
+  </nav>
+
+  <!-- ===== Tool #1 ===== -->
+  <main class="card" id="tool1">
+    <div class="card-head">
+      <span class="tool-no" data-i18n="toolNo">כלי מס׳ 1</span>
+      <h2 data-i18n="toolTitle">הפתעת גירוד</h2>
+    </div>
+    <p class="sub" data-i18n="toolSub">בחרו אירוע, כתבו מסר, וקבלו קישור לשליחה. מי שפותח אותו מגרד את הכרטיס וחושף את ההפתעה.</p>
+
+    <!-- Recipient view (shown when the URL hash carries a surprise) -->
+    <section id="recipientView" hidden aria-live="polite">
+      <div class="envelope" id="envelopeBox">
+        <div class="seal" aria-hidden="true">✉</div>
+        <h3 class="display" style="font-size:1.6rem" data-i18n="envTitle">הגיעה לך הפתעה!</h3>
+        <p style="margin:0;color:var(--ink-soft)" data-i18n="envSub">מישהו הכין לך כרטיס גירוד. פתחו וגרדו.</p>
+        <button class="btn btn-red" id="openEnvelopeBtn" type="button" data-i18n="envBtn">פתחו את המעטפה</button>
+      </div>
+
+      <div class="scratch-wrap" id="scratchWrap" hidden>
+        <div class="reveal">
+          <div class="for" id="revealFor"></div>
+          <div class="msg" id="revealMsg"></div>
+          <div class="event-tag" id="revealEvent"></div>
+        </div>
+        <canvas id="scratchCanvas" width="640" height="400" aria-label="Scratch card"></canvas>
+      </div>
+
+      <div class="recipient-actions">
+        <button class="btn btn-gold" id="makeOwnBtn" type="button" data-i18n="makeOwn">צרו הפתעה משלכם</button>
+      </div>
+    </section>
+
+    <!-- Creator view -->
+    <section id="creatorView">
+      <div class="grid">
+        <form id="createForm" autocomplete="off">
+          <label data-i18n="eventLabel">בחרו אירוע</label>
+          <div class="events" id="eventPicker" role="group" aria-label="Event">
+            <button type="button" data-event="birthday" aria-pressed="true" data-i18n="evBirthday">🎂 יום הולדת</button>
+            <button type="button" data-event="love" aria-pressed="false" data-i18n="evLove">❤️ אהבה</button>
+            <button type="button" data-event="thanks" aria-pressed="false" data-i18n="evThanks">🙏 תודה</button>
+            <button type="button" data-event="just" aria-pressed="false" data-i18n="evJust">✨ סתם כי בא לי</button>
+          </div>
+
+          <label for="nameInput" data-i18n="nameLabel">למי ההפתעה?</label>
+          <input type="text" id="nameInput" maxlength="40" data-i18n-ph="namePh" placeholder="למשל: שי">
+
+          <label for="msgInput" data-i18n="msgLabel">המסר שיתגלה בגירוד</label>
+          <textarea id="msgInput" maxlength="180" data-i18n-ph="msgPh" placeholder="למשל: מזל טוב! קבעתי לנו ספא זוגי בשישי 🎉"></textarea>
+
+          <button class="btn btn-red btn-block" type="submit" data-i18n="createBtn">צרו קישור הפתעה</button>
+          <p class="hint" data-i18n="privacyHint">המסר מקודד בתוך הקישור עצמו — שום דבר לא נשמר בשרת.</p>
+        </form>
+
+        <div>
+          <div class="preview-label" data-i18n="previewLabel">ככה זה ייראה אצל המקבל:</div>
+          <div class="scratch-wrap" aria-hidden="true">
+            <div class="reveal">
+              <div class="for" id="previewFor"></div>
+              <div class="msg" id="previewMsg"></div>
+              <div class="event-tag" id="previewEvent"></div>
+            </div>
+            <canvas id="previewCanvas" width="640" height="400"></canvas>
+          </div>
+          <p class="hint" data-i18n="previewHint">אפשר לגרד גם כאן, כדי לנסות.</p>
+        </div>
+      </div>
+
+      <div class="link-box" id="linkBox" hidden>
+        <label for="linkInput" data-i18n="linkLabel">הקישור שלכם מוכן:</label>
+        <input type="text" id="linkInput" readonly>
+        <div class="share-row">
+          <button class="btn btn-gold" id="copyBtn" type="button" data-i18n="copyBtn">העתקת קישור</button>
+          <a class="btn" id="whatsappBtn" href="#" target="_blank" rel="noopener" data-i18n="whatsappBtn">שליחה בוואטסאפ</a>
+          <button class="btn" id="tryBtn" type="button" data-i18n="tryBtn">נסו בעצמכם</button>
+        </div>
+        <p class="hint" id="copyStatus" role="status"></p>
+      </div>
+    </section>
+
+    <div class="next-tool">
+      <span class="lbl" data-i18n="nextToolLbl">הכלי הבא כבר כאן:</span>
+      <a class="btn btn-gold" href="#tool2" data-i18n="toTool2">🎡 לכלי מס׳ 2 — גלגל החלטות ↓</a>
+    </div>
+  </main>
+
+  <!-- ===== Tool #2 ===== -->
+  <section class="card wheel-card" id="tool2">
+    <div class="card-head">
+      <span class="tool-no" data-i18n="wheelNo">כלי מס׳ 2</span>
+      <h2 data-i18n="wheelTitle">גלגל החלטות — מה אוכלים היום?</h2>
+    </div>
+    <p class="sub" data-i18n="wheelSub">נגמר הוויכוח היומי. ערכו את האפשרויות, סובבו את הגלגל — ומה שיוצא, אוכלים. אפשר גם לשלוח את הגלגל שלכם לחבר, והוא יסובב בעצמו.</p>
+
+    <div class="wheel-shared" id="wheelShared" hidden data-i18n="wheelShared">🎡 חבר שלח לכם את הגלגל הזה — סובבו ותראו מה יצא!</div>
+
+    <div class="grid">
+      <div>
+        <div class="wheel-stage" id="wheelStage">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <div class="wheel-frame">
+            <canvas id="wheelCanvas" width="640" height="640" aria-label="Decision wheel"></canvas>
+            <div class="wheel-hub" aria-hidden="true">🍽</div>
+          </div>
+        </div>
+        <div class="wheel-result" id="wheelResult" aria-live="polite">
+          <span class="waiting" data-i18n="wheelWaiting">לחצו על ״סובבו״ והגלגל יחליט</span>
+        </div>
+        <button class="btn btn-red btn-block" id="spinBtn" type="button" data-i18n="spinBtn">🎡 סובבו את הגלגל</button>
+      </div>
+
+      <div>
+        <label data-i18n="wheelOptsLabel">האפשרויות על הגלגל</label>
+        <div class="opt-rows" id="optRows"></div>
+        <div class="share-row">
+          <button class="btn" id="addOptBtn" type="button" data-i18n="addOptBtn">+ הוספת אפשרות</button>
+          <button class="btn" id="resetOptsBtn" type="button" data-i18n="resetOptsBtn">איפוס לברירת מחדל</button>
+        </div>
+        <p class="hint" data-i18n="wheelOptsHint">אפשר לערוך כל אפשרות, למחוק ולהוסיף — בין 2 ל־12 אפשרויות.</p>
+
+        <button class="btn btn-gold btn-block" id="wheelShareBtn" type="button" data-i18n="wheelShareBtn">צרו קישור לגלגל שלכם</button>
+        <p class="hint" data-i18n="wheelPrivacyHint">האפשרויות מקודדות בתוך הקישור עצמו — שום דבר לא נשמר בשרת.</p>
+
+        <div class="link-box" id="wheelLinkBox" hidden>
+          <label for="wheelLinkInput" data-i18n="linkLabel">הקישור שלכם מוכן:</label>
+          <input type="text" id="wheelLinkInput" readonly>
+          <div class="share-row">
+            <button class="btn btn-gold" id="wheelCopyBtn" type="button" data-i18n="copyBtn">העתקת קישור</button>
+            <a class="btn" id="wheelWhatsappBtn" href="#" target="_blank" rel="noopener" data-i18n="whatsappBtn">שליחה בוואטסאפ</a>
+          </div>
+          <p class="hint" id="wheelCopyStatus" role="status"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="next-tool">
+      <span class="lbl" data-i18n="prevToolLbl">פספסתם את הכלי הראשון?</span>
+      <a class="btn" href="#tool1" data-i18n="toTool1">🎁 לכלי מס׳ 1 — הפתעת גירוד ↑</a>
+    </div>
+  </section>
+
+  <!-- ===== Coming soon ===== -->
+  <section class="card receipt" aria-label="Coming soon">
+    <div class="card-head">
+      <span class="tool-no" data-i18n="soonNo">בקרוב</span>
+      <h2 data-i18n="soonTitle">המיני־אתרים הבאים</h2>
+    </div>
+    <ul>
+      <li><span><span class="n">№ 3</span> · <span data-i18n="soon2">כרטיס יום הולדת אינטראקטיבי</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
+      <li><span><span class="n">№ 4</span> · <span data-i18n="soon3">מחולל מחמאות לשליחה לחבר</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
+      <li><span><span class="n">№ 5</span> · <span data-i18n="soon4">חלוקת חשבון במסעדה</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
+    </ul>
+    <div class="total"><span data-i18n="totalLabel">סך הכול לתשלום</span><span data-i18n="totalValue">0 ₪</span></div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="cta">
+    <h2 data-i18n="ctaTitle">מה לבנות בסרטון הבא?</h2>
+    <p data-i18n="ctaText">עקבו בטיקטוק, כתבו בתגובות רעיון לאתר קטן ושימושי — ואולי הוא יהיה הכלי הבא כאן, חינם לכולם.</p>
+    <!-- TODO: replace href="#" with the real TikTok profile URL once the account exists -->
+    <a class="btn btn-red" id="tiktokBtn" href="https://www.tiktok.com/@idan.builds.ai" target="_blank" rel="noopener" data-i18n="ctaBtn">עקבו בטיקטוק</a>
+  </section>
+
+  <footer data-i18n="footer">נבנה עם AI, בערב אחד. כל הכלים חינמיים — בלי הרשמה ובלי תשלום.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var I18N = {
+    he: {
+      brand:"עידן בונה עם AI", stamp:"חינם!<br>בלי הרשמה",
+      kicker:"סדרת מיני־אתרים מהטיקטוק", titleA:"עידן בונה עם",
+      lead:"בכל סרטון אני בונה אתר קטן וחינמי שאפשר להשתמש בו מיד — בלי הרשמה ובלי תשלום. נסו, שתפו, והציעו בתגובות מה לבנות בסרטון הבא.",
+      chip1:"אתר חדש בכל סרטון", chip2:"חינם לגמרי", chip3:"הקהל בוחר את הבא",
+      navTool1:"🎁 הפתעת גירוד", navNo1:"כלי מס׳ 1", navTool2:"🎡 מה אוכלים היום?", navNo2:"כלי מס׳ 2",
+      nextToolLbl:"הכלי הבא כבר כאן:", toTool2:"🎡 לכלי מס׳ 2 — גלגל החלטות ↓",
+      prevToolLbl:"פספסתם את הכלי הראשון?", toTool1:"🎁 לכלי מס׳ 1 — הפתעת גירוד ↑",
+      wheelNo:"כלי מס׳ 2", wheelTitle:"גלגל החלטות — מה אוכלים היום?",
+      wheelSub:"נגמר הוויכוח היומי. ערכו את האפשרויות, סובבו את הגלגל — ומה שיוצא, אוכלים. אפשר גם לשלוח את הגלגל שלכם לחבר, והוא יסובב בעצמו.",
+      wheelShared:"🎡 חבר שלח לכם את הגלגל הזה — סובבו ותראו מה יצא!",
+      wheelWaiting:"לחצו על ״סובבו״ והגלגל יחליט", spinBtn:"🎡 סובבו את הגלגל", spinningBtn:"הגלגל מסתובב…",
+      wheelOptsLabel:"האפשרויות על הגלגל", addOptBtn:"+ הוספת אפשרות", resetOptsBtn:"איפוס לברירת מחדל",
+      wheelOptsHint:"אפשר לערוך כל אפשרות, למחוק ולהוסיף — בין 2 ל־12 אפשרויות.",
+      wheelShareBtn:"צרו קישור לגלגל שלכם",
+      wheelPrivacyHint:"האפשרויות מקודדות בתוך הקישור עצמו — שום דבר לא נשמר בשרת.",
+      wheelDecided:"הגלגל החליט: ", wheelAgain:"לא מרוצים? סובבו שוב — אבל זה כבר רמאות 😉",
+      wheelWaText:"לא מצליחים להחליט מה לאכול? 🎡 הכנתי גלגל שמחליט בשבילנו — סובבו: ",
+      wheelDefaults:["פיצה","סושי","המבורגר","סלט","פסטה","שווארמה"],
+      toolNo:"כלי מס׳ 1", toolTitle:"הפתעת גירוד",
+      toolSub:"בחרו אירוע, כתבו מסר, וקבלו קישור לשליחה. מי שפותח אותו מגרד את הכרטיס וחושף את ההפתעה.",
+      envTitle:"הגיעה לך הפתעה!", envSub:"מישהו הכין לך כרטיס גירוד. פתחו וגרדו.", envBtn:"פתחו את המעטפה",
+      makeOwn:"צרו הפתעה משלכם",
+      eventLabel:"בחרו אירוע", evBirthday:"🎂 יום הולדת", evLove:"❤️ אהבה", evThanks:"🙏 תודה", evJust:"✨ סתם כי בא לי",
+      nameLabel:"למי ההפתעה?", namePh:"למשל: שי",
+      msgLabel:"המסר שיתגלה בגירוד", msgPh:"למשל: מזל טוב! קבעתי לנו ספא זוגי בשישי 🎉",
+      createBtn:"צרו קישור הפתעה",
+      privacyHint:"המסר מקודד בתוך הקישור עצמו — שום דבר לא נשמר בשרת.",
+      previewLabel:"ככה זה ייראה אצל המקבל:", previewHint:"אפשר לגרד גם כאן, כדי לנסות.",
+      linkLabel:"הקישור שלכם מוכן:", copyBtn:"העתקת קישור", whatsappBtn:"שליחה בוואטסאפ", tryBtn:"נסו בעצמכם",
+      soonNo:"בקרוב", soonTitle:"המיני־אתרים הבאים", soonTag:"בקרוב",
+      soon1:"גלגל החלטות — מה אוכלים היום?", soon2:"כרטיס יום הולדת אינטראקטיבי",
+      soon3:"מחולל מחמאות לשליחה לחבר", soon4:"חלוקת חשבון במסעדה",
+      totalLabel:"סך הכול לתשלום", totalValue:"0 ₪",
+      ctaTitle:"מה לבנות בסרטון הבא?",
+      ctaText:"עקבו בטיקטוק, כתבו בתגובות רעיון לאתר קטן ושימושי — ואולי הוא יהיה הכלי הבא כאן, חינם לכולם.",
+      ctaBtn:"עקבו בטיקטוק",
+      footer:"נבנה עם AI, בערב אחד. כל הכלים חינמיים — בלי הרשמה ובלי תשלום.",
+      scratchHere:"גרדו כאן ✦", forPrefix:"בשביל ", defaultName:"חבר/ה",
+      defaultMsg:"יש לך הפתעה! 🎉", copied:"הקישור הועתק ✓", copyFail:"לא הצלחנו להעתיק — סמנו והעתיקו ידנית.",
+      waText:"הכנתי לך הפתעת גירוד 🎁 פתח/י וגרד/י: ",
+      events:{birthday:"🎂 יום הולדת", love:"❤️ אהבה", thanks:"🙏 תודה", just:"✨ סתם כי בא לי"}
+    },
+    en: {
+      brand:"Idan Builds with AI", stamp:"FREE!<br>No signup",
+      kicker:"A mini-sites series from TikTok", titleA:"Idan Builds with",
+      lead:"In every video I build a small, free website you can use right away — no signup, no payment. Try it, share it, and suggest in the comments what to build next.",
+      chip1:"A new site every video", chip2:"Completely free", chip3:"The audience picks the next one",
+      navTool1:"🎁 Scratch Surprise", navNo1:"Tool № 1", navTool2:"🎡 What are we eating?", navNo2:"Tool № 2",
+      nextToolLbl:"The next tool is already here:", toTool2:"🎡 To Tool № 2 — Decision Wheel ↓",
+      prevToolLbl:"Missed the first tool?", toTool1:"🎁 To Tool № 1 — Scratch Surprise ↑",
+      wheelNo:"Tool № 2", wheelTitle:"Decision Wheel — what are we eating?",
+      wheelSub:"The daily argument is over. Edit the options, spin the wheel — and whatever comes up, that's dinner. You can also send your wheel to a friend and let them spin.",
+      wheelShared:"🎡 A friend sent you this wheel — spin it and see what comes up!",
+      wheelWaiting:"Hit “Spin” and let the wheel decide", spinBtn:"🎡 Spin the wheel", spinningBtn:"Spinning…",
+      wheelOptsLabel:"Options on the wheel", addOptBtn:"+ Add option", resetOptsBtn:"Reset to defaults",
+      wheelOptsHint:"Edit, delete or add options — between 2 and 12.",
+      wheelShareBtn:"Create a link to your wheel",
+      wheelPrivacyHint:"The options are encoded inside the link itself — nothing is stored on a server.",
+      wheelDecided:"The wheel decided: ", wheelAgain:"Not happy? Spin again — but that's cheating 😉",
+      wheelWaText:"Can't decide what to eat? 🎡 I made a wheel that decides for us — spin it: ",
+      wheelDefaults:["Pizza","Sushi","Burger","Salad","Pasta","Shawarma"],
+      toolNo:"Tool № 1", toolTitle:"Scratch Surprise",
+      toolSub:"Pick an occasion, write a message, and get a shareable link. Whoever opens it scratches the card to reveal the surprise.",
+      envTitle:"You got a surprise!", envSub:"Someone made you a scratch card. Open it and scratch.", envBtn:"Open the envelope",
+      makeOwn:"Create your own surprise",
+      eventLabel:"Pick an occasion", evBirthday:"🎂 Birthday", evLove:"❤️ Love", evThanks:"🙏 Thank you", evJust:"✨ Just because",
+      nameLabel:"Who is it for?", namePh:"e.g. Shay",
+      msgLabel:"The message revealed by scratching", msgPh:"e.g. Happy birthday! I booked us a spa day 🎉",
+      createBtn:"Create surprise link",
+      privacyHint:"The message is encoded inside the link itself — nothing is stored on a server.",
+      previewLabel:"This is how it will look:", previewHint:"You can scratch here too, to try it.",
+      linkLabel:"Your link is ready:", copyBtn:"Copy link", whatsappBtn:"Send on WhatsApp", tryBtn:"Try it yourself",
+      soonNo:"Coming soon", soonTitle:"The next mini-sites", soonTag:"Soon",
+      soon1:"Decision wheel — what are we eating?", soon2:"Interactive birthday card",
+      soon3:"Compliment generator to send a friend", soon4:"Restaurant bill splitter",
+      totalLabel:"Total to pay", totalValue:"$0",
+      ctaTitle:"What should I build next?",
+      ctaText:"Follow on TikTok and drop an idea for a small, useful site in the comments — it might become the next tool here, free for everyone.",
+      ctaBtn:"Follow on TikTok",
+      footer:"Built with AI, in one evening. Every tool is free — no signup, no payment.",
+      scratchHere:"Scratch here ✦", forPrefix:"For ", defaultName:"a friend",
+      defaultMsg:"You have a surprise! 🎉", copied:"Link copied ✓", copyFail:"Copy failed — select and copy manually.",
+      waText:"I made you a scratch surprise 🎁 Open and scratch: ",
+      events:{birthday:"🎂 Birthday", love:"❤️ Love", thanks:"🙏 Thank you", just:"✨ Just because"}
+    }
+  };
+
+  var lang = "he";
+  var selectedEvent = "birthday";
+  var currentLink = "";
+
+  function t(key){ return I18N[lang][key] || key; }
+  function $(id){ return document.getElementById(id); }
+
+  /* ---------- encode / decode payload in URL hash ---------- */
+  function encodePayload(obj){
+    var json = JSON.stringify(obj);
+    var bytes = new TextEncoder().encode(json);
+    var bin = "";
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function decodePayload(str){
+    var b64 = str.replace(/-/g,"+").replace(/_/g,"/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function surpriseFromHash(){
+    var m = location.hash.match(/#s=([A-Za-z0-9\-_]+)/);
+    if (!m) return null;
+    try {
+      var p = decodePayload(m[1]);
+      if (p && typeof p.m === "string") return p;
+    } catch(e){ /* malformed link: fall back to creator view */ }
+    return null;
+  }
+
+  /* ---------- scratch canvas ---------- */
+  function paintGold(ctx, w, h){
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0,0,w,h);
+    var grad = ctx.createLinearGradient(0,0,w,h);
+    grad.addColorStop(0,"#eec26a"); grad.addColorStop(.5,"#d9a441"); grad.addColorStop(1,"#c08c2e");
+    ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle = "rgba(169,122,36,.55)"; ctx.lineWidth = 9;
+    for (var x=-h; x<w; x+=34){
+      ctx.beginPath(); ctx.moveTo(x,h); ctx.lineTo(x+h*.55,0); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(27,24,19,.65)"; ctx.lineWidth = 3;
+    ctx.setLineDash([10,8]); ctx.strokeRect(14,14,w-28,h-28); ctx.setLineDash([]);
+    ctx.fillStyle = "#5c430f";
+    ctx.font = "900 44px Assistant, 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(t("scratchHere"), w/2, h/2);
+  }
+
+  function makeScratchable(canvas, onReveal){
+    var ctx = canvas.getContext("2d");
+    var scratching = false, last = null, revealed = false, moves = 0;
+    paintGold(ctx, canvas.width, canvas.height);
+
+    function pos(e){
+      var r = canvas.getBoundingClientRect();
+      return {
+        x:(e.clientX - r.left) * canvas.width / r.width,
+        y:(e.clientY - r.top) * canvas.height / r.height
+      };
+    }
+    function erase(p){
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 64;
+      ctx.beginPath();
+      if (last){ ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); }
+      else { ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+.1,p.y+.1); }
+      ctx.stroke();
+      last = p;
+    }
+    function clearedRatio(){
+      var data = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      var clear = 0, total = 0;
+      for (var i=3; i<data.length; i+=4*37){ total++; if (data[i] < 40) clear++; }
+      return total ? clear/total : 0;
+    }
+    canvas.addEventListener("pointerdown", function(e){
+      scratching = true; last = null;
+      canvas.setPointerCapture(e.pointerId);
+      erase(pos(e));
+    });
+    canvas.addEventListener("pointermove", function(e){
+      if (!scratching) return;
+      erase(pos(e));
+      if (!revealed && (++moves % 14 === 0) && clearedRatio() > .42){
+        revealed = true;
+        canvas.classList.add("done");
+        if (onReveal) onReveal();
+      }
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+      canvas.addEventListener(ev, function(){ scratching = false; last = null; });
+    });
+    return {
+      reset:function(){
+        revealed = false; moves = 0;
+        canvas.classList.remove("done");
+        paintGold(ctx, canvas.width, canvas.height);
+      },
+      repaintIfFresh:function(){ if (!revealed && moves === 0) paintGold(ctx, canvas.width, canvas.height); }
+    };
+  }
+
+  function confetti(container){
+    var colors = ["#bf3527","#d9a441","#eec26a","#1b1813","#fff8ea"];
+    for (var i=0;i<80;i++){
+      var s = document.createElement("span");
+      s.className = "confetti";
+      s.style.left = (Math.random()*100) + "%";
+      s.style.background = colors[i % colors.length];
+      s.style.setProperty("--dx", (Math.random()*160-80) + "px");
+      s.style.setProperty("--rot", (Math.random()*720-360) + "deg");
+      s.style.setProperty("--dur", (1.8 + Math.random()*1.6) + "s");
+      s.style.animationDelay = (Math.random()*.5) + "s";
+      container.appendChild(s);
+      (function(el){ setTimeout(function(){ el.remove(); }, 4200); })(s);
+    }
+  }
+
+  /* ---------- views ---------- */
+  var previewScratch = makeScratchable($("previewCanvas"), null);
+  var recipientScratch = null;
+
+  function fillReveal(prefix, payload){
+    $(prefix+"For").textContent = t("forPrefix") + (payload.n || t("defaultName"));
+    $(prefix+"Msg").textContent = payload.m || t("defaultMsg");
+    $(prefix+"Event").textContent = I18N[lang].events[payload.e] || I18N[lang].events.just;
+  }
+  function formPayload(){
+    return {
+      e: selectedEvent,
+      n: $("nameInput").value.trim(),
+      m: $("msgInput").value.trim()
+    };
+  }
+  function refreshPreview(){
+    fillReveal("preview", formPayload());
+  }
+
+  function showRecipient(payload){
+    $("creatorView").hidden = true;
+    $("recipientView").hidden = false;
+    $("envelopeBox").hidden = false;
+    $("scratchWrap").hidden = true;
+    fillReveal("reveal", payload);
+    $("tool1").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function showCreator(){
+    $("recipientView").hidden = true;
+    $("creatorView").hidden = false;
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    refreshPreview();
+    previewScratch.reset();
+  }
+
+  $("openEnvelopeBtn").addEventListener("click", function(){
+    $("envelopeBox").hidden = true;
+    $("scratchWrap").hidden = false;
+    if (!recipientScratch){
+      recipientScratch = makeScratchable($("scratchCanvas"), function(){
+        confetti($("scratchWrap"));
+      });
+    } else {
+      recipientScratch.reset();
+    }
+  });
+  $("makeOwnBtn").addEventListener("click", showCreator);
+
+  /* ---------- creator form ---------- */
+  $("eventPicker").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-event]");
+    if (!btn) return;
+    selectedEvent = btn.getAttribute("data-event");
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    refreshPreview();
+  });
+  ["nameInput","msgInput"].forEach(function(id){
+    $(id).addEventListener("input", refreshPreview);
+  });
+
+  $("createForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var payload = formPayload();
+    if (!payload.m) payload.m = t("defaultMsg");
+    var base = location.href.split("#")[0];
+    currentLink = base + "#s=" + encodePayload(payload);
+    $("linkInput").value = currentLink;
+    $("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(t("waText") + currentLink);
+    $("copyStatus").textContent = "";
+    $("linkBox").hidden = false;
+    $("linkBox").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+
+  $("copyBtn").addEventListener("click", function(){
+    var status = $("copyStatus");
+    function ok(){ status.innerHTML = '<span class="copied">' + t("copied") + "</span>"; }
+    function fail(){
+      $("linkInput").select();
+      status.textContent = t("copyFail");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(currentLink).then(ok, fail);
+    } else {
+      $("linkInput").select();
+      try { document.execCommand("copy") ? ok() : fail(); } catch(err){ fail(); }
+    }
+  });
+
+  $("tryBtn").addEventListener("click", function(){
+    var payload = surpriseFromHashFromLink();
+    if (payload) showRecipient(payload);
+  });
+  function surpriseFromHashFromLink(){
+    var m = currentLink.match(/#s=([A-Za-z0-9\-_]+)/);
+    if (!m) return null;
+    try { return decodePayload(m[1]); } catch(e){ return null; }
+  }
+
+  /* ---------- tool #2: decision wheel ---------- */
+  var WHEEL_COLORS = ["#fbf0d8","#eec26a","#bf3527","#fff8ea","#d9a441","#1b1813"];
+  var WHEEL_TEXT   = ["#1b1813","#1b1813","#fff8ea","#1b1813","#1b1813","#f3e8cf"];
+  var wheelOptions = I18N.he.wheelDefaults.slice();
+  var wheelDirty = false;        /* user edited or received options: don't swap on language change */
+  var wheelAngle = 0;            /* current rotation, radians */
+  var wheelSpinning = false;
+  var wheelWinner = null;
+  var wheelLink = "";
+  var audioCtx = null;
+
+  function wheelFromHash(){
+    var m = location.hash.match(/#w=([A-Za-z0-9\-_]+)/);
+    if (!m) return null;
+    try {
+      var p = decodePayload(m[1]);
+      if (p && Array.isArray(p.o)){
+        var opts = p.o.filter(function(s){ return typeof s === "string" && s.trim(); })
+                      .map(function(s){ return s.trim().slice(0,24); }).slice(0,12);
+        if (opts.length >= 2) return opts;
+      }
+    } catch(e){ /* malformed link: keep defaults */ }
+    return null;
+  }
+
+  function drawWheel(){
+    var canvas = $("wheelCanvas"), ctx = canvas.getContext("2d");
+    var S = canvas.width, cx = S/2, cy = S/2, R = S/2 - 6;
+    var n = wheelOptions.length, seg = Math.PI*2/n;
+    ctx.clearRect(0,0,S,S);
+    for (var i=0;i<n;i++){
+      var a0 = wheelAngle + i*seg, a1 = a0 + seg;
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,R,a0,a1);
+      ctx.closePath();
+      ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+      ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = "#1b1813"; ctx.stroke();
+      /* label along the segment */
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(a0 + seg/2);
+      ctx.fillStyle = WHEEL_TEXT[i % WHEEL_TEXT.length];
+      ctx.font = "900 " + (n > 8 ? 30 : 38) + "px Assistant, 'Segoe UI', Arial, sans-serif";
+      ctx.direction = "ltr";
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      var label = wheelOptions[i];
+      if (label.length > 14) label = label.slice(0,13) + "…";
+      ctx.fillText(label, R - 22, 0);
+      ctx.restore();
+    }
+    /* rim studs, like a printed ticket wheel */
+    for (var j=0;j<n;j++){
+      var a = wheelAngle + j*seg;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a)*(R-14), cy + Math.sin(a)*(R-14), 7, 0, Math.PI*2);
+      ctx.fillStyle = "#fff8ea"; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#1b1813"; ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(cx,cy,R,0,Math.PI*2);
+    ctx.lineWidth = 6; ctx.strokeStyle = "#1b1813"; ctx.stroke();
+  }
+
+  function renderOptRows(){
+    var box = $("optRows");
+    box.innerHTML = "";
+    wheelOptions.forEach(function(opt, i){
+      var row = document.createElement("div");
+      row.className = "opt-row";
+      var input = document.createElement("input");
+      input.type = "text"; input.value = opt; input.maxLength = 24;
+      input.setAttribute("aria-label", t("wheelOptsLabel") + " " + (i+1));
+      input.addEventListener("input", function(){
+        wheelOptions[i] = input.value;
+        wheelDirty = true; wheelWinner = null;
+        drawWheel(); renderWheelResult();
+      });
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "opt-del"; del.textContent = "✕";
+      del.setAttribute("aria-label", "✕ " + opt);
+      del.disabled = wheelOptions.length <= 2;
+      del.addEventListener("click", function(){
+        if (wheelOptions.length <= 2) return;
+        wheelOptions.splice(i,1);
+        wheelDirty = true; wheelWinner = null;
+        renderOptRows(); drawWheel(); renderWheelResult();
+      });
+      row.appendChild(input); row.appendChild(del);
+      box.appendChild(row);
+    });
+    $("addOptBtn").disabled = wheelOptions.length >= 12;
+  }
+
+  function renderWheelResult(){
+    var box = $("wheelResult");
+    if (wheelWinner){
+      box.innerHTML = "";
+      var s = document.createElement("span");
+      s.className = "stamp-result";
+      s.textContent = t("wheelDecided") + wheelWinner + "!";
+      box.appendChild(s);
+    } else {
+      box.innerHTML = "";
+      var w = document.createElement("span");
+      w.className = "waiting";
+      w.textContent = t("wheelWaiting");
+      box.appendChild(w);
+    }
+  }
+
+  function tickSound(){
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "square"; o.frequency.value = 1400;
+      g.gain.setValueAtTime(.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + .045);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + .05);
+    } catch(e){ /* sound is a bonus, never a blocker */ }
+  }
+
+  function spinWheel(){
+    if (wheelSpinning) return;
+    var opts = wheelOptions.map(function(s){ return s.trim(); }).filter(Boolean);
+    if (opts.length < 2) return;
+    wheelOptions = opts;
+    renderOptRows();
+    wheelSpinning = true; wheelWinner = null; renderWheelResult();
+    var btn = $("spinBtn");
+    btn.disabled = true; btn.textContent = t("spinningBtn");
+
+    var n = opts.length, seg = Math.PI*2/n;
+    var winnerIdx = Math.floor(Math.random()*n);
+    /* pointer sits at the top (-PI/2); land the winner's centre under it, with a little jitter */
+    var jitter = (Math.random() - .5) * seg * .6;
+    var targetMod = (-Math.PI/2 - (winnerIdx + .5)*seg + jitter) % (Math.PI*2);
+    var start = wheelAngle;
+    var currentMod = ((start % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+    var delta = ((targetMod - currentMod) % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+    var total = Math.PI*2 * (6 + Math.floor(Math.random()*3)) + delta;  /* 6–8 full turns */
+    var duration = 5600, t0 = null, lastSeg = -1;
+
+    function frame(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0)/duration);
+      var eased = 1 - Math.pow(1 - p, 4);   /* dramatic slowdown at the end */
+      wheelAngle = start + total * eased;
+      drawWheel();
+      var segNow = Math.floor(((((-Math.PI/2 - wheelAngle) % (Math.PI*2)) + Math.PI*2) % (Math.PI*2)) / seg);
+      if (segNow !== lastSeg){ lastSeg = segNow; if (p < .98) tickSound(); }
+      if (p < 1){
+        requestAnimationFrame(frame);
+      } else {
+        wheelSpinning = false;
+        wheelWinner = opts[winnerIdx];
+        btn.disabled = false; btn.textContent = t("spinBtn");
+        renderWheelResult();
+        confetti($("wheelStage"));
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function setWheelOptions(opts, fromShare){
+    wheelOptions = opts.slice();
+    wheelDirty = true; wheelWinner = null;
+    $("wheelShared").hidden = !fromShare;
+    renderOptRows(); drawWheel(); renderWheelResult();
+  }
+
+  $("spinBtn").addEventListener("click", spinWheel);
+  $("addOptBtn").addEventListener("click", function(){
+    if (wheelOptions.length >= 12) return;
+    wheelOptions.push("");
+    wheelDirty = true;
+    renderOptRows(); drawWheel();
+    var inputs = $("optRows").querySelectorAll("input");
+    inputs[inputs.length-1].focus();
+  });
+  $("resetOptsBtn").addEventListener("click", function(){
+    wheelDirty = false; wheelWinner = null;
+    wheelOptions = I18N[lang].wheelDefaults.slice();
+    $("wheelShared").hidden = true;
+    renderOptRows(); drawWheel(); renderWheelResult();
+  });
+
+  $("wheelShareBtn").addEventListener("click", function(){
+    var opts = wheelOptions.map(function(s){ return s.trim(); }).filter(Boolean).slice(0,12);
+    if (opts.length < 2) return;
+    wheelOptions = opts; renderOptRows(); drawWheel();
+    var base = location.href.split("#")[0];
+    wheelLink = base + "#w=" + encodePayload({o: opts});
+    $("wheelLinkInput").value = wheelLink;
+    $("wheelWhatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(t("wheelWaText") + wheelLink);
+    $("wheelCopyStatus").textContent = "";
+    $("wheelLinkBox").hidden = false;
+    $("wheelLinkBox").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+  $("wheelCopyBtn").addEventListener("click", function(){
+    var status = $("wheelCopyStatus");
+    function ok(){ status.innerHTML = '<span class="copied">' + t("copied") + "</span>"; }
+    function fail(){ $("wheelLinkInput").select(); status.textContent = t("copyFail"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(wheelLink).then(ok, fail);
+    } else {
+      $("wheelLinkInput").select();
+      try { document.execCommand("copy") ? ok() : fail(); } catch(err){ fail(); }
+    }
+  });
+
+  function wheelOnLang(){
+    if (!wheelDirty){
+      wheelOptions = I18N[lang].wheelDefaults.slice();
+    }
+    renderOptRows(); drawWheel(); renderWheelResult();
+    if (!wheelSpinning) $("spinBtn").textContent = t("spinBtn");
+    if (wheelLink){
+      $("wheelWhatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(t("wheelWaText") + wheelLink);
+    }
+  }
+
+  /* ---------- language toggle ---------- */
+  function applyLang(next){
+    lang = next;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+    document.title = lang === "he"
+      ? "עידן בונה עם AI — אתרים קטנים וחינמיים"
+      : "Idan Builds with AI — small free websites";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+      var val = t(el.getAttribute("data-i18n"));
+      if (val) el.innerHTML = val;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function(el){
+      el.placeholder = t(el.getAttribute("data-i18n-ph"));
+    });
+    $("langBtn").textContent = lang === "he" ? "EN" : "עברית";
+    refreshPreview();
+    var payload = surpriseFromHash();
+    if (payload && !$("recipientView").hidden) fillReveal("reveal", payload);
+    previewScratch.repaintIfFresh();
+    if (recipientScratch) recipientScratch.repaintIfFresh();
+    if (currentLink){
+      $("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(t("waText") + currentLink);
+    }
+    wheelOnLang();
+  }
+  $("langBtn").addEventListener("click", function(){
+    applyLang(lang === "he" ? "en" : "he");
+  });
+
+  /* ---------- init ---------- */
+  refreshPreview();
+  renderOptRows(); drawWheel(); renderWheelResult();
+  var incoming = surpriseFromHash();
+  if (incoming) showRecipient(incoming);
+  var incomingWheel = wheelFromHash();
+  if (incomingWheel){
+    setWheelOptions(incomingWheel, true);
+    setTimeout(function(){ $("tool2").scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+  }
+  window.addEventListener("hashchange", function(){
+    var p = surpriseFromHash();
+    if (p) showRecipient(p);
+    var w = wheelFromHash();
+    if (w){
+      setWheelOptions(w, true);
+      $("tool2").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
+})();
+</script>
+</body>
+</html>
