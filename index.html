@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>בונה עם AI — אתרים קטנים וחינמיים</title>
-<meta name="description" content="בכל סרטון אתר קטן וחינמי שאפשר להשתמש בו מיד. כלי מס' 1: הפתעת גירוד. כלי מס' 2: גלגל החלטות — מה אוכלים היום?">
+<meta name="description" content="בכל סרטון אתר קטן וחינמי שאפשר להשתמש בו מיד. כלי מס' 1: הפתעת גירוד. כלי מס' 2: גלגל החלטות — מה אוכלים היום? כלי מס' 3: מחשבון פיצויי פיטורים.">
 <style>
   :root{
     --cream:#f3e8cf; --paper:#fff8ea; --paper2:#fbf0d8;
@@ -96,7 +96,7 @@
     border:2px solid var(--ink); background:var(--paper2); padding:10px 6px;
   }
   .events button[aria-pressed="true"]{background:var(--gold-light); box-shadow:3px 3px 0 var(--ink)}
-  input[type="text"], textarea{
+  input[type="text"], input[type="number"], input[type="date"], select, textarea{
     width:100%; font:inherit; font-size:16px; -webkit-appearance:none; appearance:none; color:var(--ink); background:#fffdf6;
     border:2px solid var(--ink); padding:11px 12px; border-radius:0;
   }
@@ -242,6 +242,35 @@
     border:2px dashed var(--red); background:var(--paper2); padding:12px 16px;
     font-weight:900; text-align:center; margin-bottom:18px;
   }
+
+  /* ---------- severance calculator (tool #3) ---------- */
+  .sev-card{margin-top:34px}
+  .sev-result{
+    margin-top:24px; border:3px solid var(--ink); background:var(--paper2);
+    box-shadow:var(--shadow); padding:24px 22px; position:relative; overflow:hidden;
+  }
+  .sev-result::before{
+    content:""; position:absolute; inset-inline:0; top:0; height:12px;
+    background:radial-gradient(circle at 10px 0, var(--cream) 6px, transparent 7px);
+    background-size:24px 12px; background-repeat:repeat-x;
+  }
+  .sev-total-label{font-weight:900; color:var(--red); letter-spacing:.04em; margin-top:6px}
+  .sev-total{
+    font-family:"Secular One","Arial Black","Assistant",sans-serif;
+    font-size:clamp(2.6rem,9vw,4rem); line-height:1.05; margin:2px 0 4px;
+  }
+  .sev-rows{margin-top:16px}
+  .sev-row{
+    display:flex; justify-content:space-between; gap:14px; align-items:baseline;
+    padding:10px 2px; border-bottom:2px dashed rgba(27,24,19,.35); font-size:1.05rem;
+  }
+  .sev-row:last-child{border-bottom:none}
+  .sev-row .v{font-weight:900; white-space:nowrap}
+  .sev-row.topup .v{color:var(--red-dark); font-size:1.2rem}
+  .sev-disclaimer{
+    margin-top:16px; font-size:.92rem; color:var(--ink-soft);
+    border:2px dashed var(--ink); background:var(--paper); padding:12px 14px;
+  }
 </style>
 </head>
 <body>
@@ -269,6 +298,7 @@
   <nav class="tool-nav" aria-label="Tools">
     <a href="#tool1"><span data-i18n="navTool1">🎁 הפתעת גירוד</span><span class="n" data-i18n="navNo1">כלי מס׳ 1</span></a>
     <a href="#tool2"><span data-i18n="navTool2">🎡 מה אוכלים היום?</span><span class="n" data-i18n="navNo2">כלי מס׳ 2</span></a>
+    <a href="#tool3"><span data-i18n="navTool3">🧾 מחשבון פיצויים</span><span class="n" data-i18n="navNo3">כלי מס׳ 3</span></a>
   </nav>
 
   <!-- ===== Tool #1 ===== -->
@@ -406,6 +436,65 @@
     </div>
 
     <div class="next-tool">
+      <span class="lbl" data-i18n="nextToolLbl">הכלי הבא כבר כאן:</span>
+      <a class="btn btn-gold" href="#tool3" data-i18n="toTool3">🧾 לכלי מס׳ 3 — מחשבון פיצויים ↓</a>
+    </div>
+  </section>
+
+  <!-- ===== Tool #3 ===== -->
+  <section class="card sev-card" id="tool3">
+    <div class="card-head">
+      <span class="tool-no" data-i18n="sevNo">כלי מס׳ 3</span>
+      <h2 data-i18n="sevTitle">מחשבון פיצויי פיטורים</h2>
+    </div>
+    <p class="sub" data-i18n="sevSub">פוטרתם? בודקים בכמה שניות כמה פיצויים מגיעים לכם בערך — כמה כבר נצבר בקופה, וכמה המעסיק צריך להשלים.</p>
+
+    <div class="grid">
+      <form id="sevForm" autocomplete="off">
+        <label for="sevSalary" data-i18n="sevSalaryLabel">שכר חודשי ברוטו אחרון (₪)</label>
+        <input type="number" id="sevSalary" min="0" step="any" inputmode="decimal" placeholder="12,000">
+
+        <label for="sevStart" data-i18n="sevStartLabel">תאריך תחילת עבודה</label>
+        <input type="date" id="sevStart">
+
+        <label for="sevEnd" data-i18n="sevEndLabel">תאריך סיום עבודה</label>
+        <input type="date" id="sevEnd">
+
+        <label data-i18n="sevManualLabel">או הזינו ותק ידנית (לא חובה)</label>
+        <div style="display:flex; gap:10px">
+          <input type="number" id="sevYears" min="0" step="1" inputmode="numeric" data-i18n-ph="sevYearsPh" placeholder="שנים" aria-label="Years">
+          <input type="number" id="sevMonths" min="0" max="11" step="1" inputmode="numeric" data-i18n-ph="sevMonthsPh" placeholder="חודשים" aria-label="Months">
+        </div>
+
+        <label for="sevRate" data-i18n="sevRateLabel">הפרשת המעסיק לפיצויים בקופה</label>
+        <select id="sevRate">
+          <option value="0.0833" selected data-i18n="sevRateFull">8.33% — מלאה (סעיף 14 מלא)</option>
+          <option value="0.06" data-i18n="sevRatePart">6% — חלקית</option>
+        </select>
+
+        <button class="btn btn-red btn-block" type="submit" data-i18n="sevCalcBtn">חשבו את הפיצויים</button>
+        <p class="hint" data-i18n="sevFormHint">כל החישוב קורה אצלכם בדפדפן — שום נתון לא נשלח לשום מקום.</p>
+      </form>
+
+      <div>
+        <div class="sev-result" id="sevResult" hidden aria-live="polite">
+          <div class="sev-total-label" data-i18n="sevTotalLabel">סך הפיצויים שמגיעים לכם (הערכה)</div>
+          <div class="sev-total" id="sevTotal">₪0</div>
+          <div class="sev-rows">
+            <div class="sev-row"><span data-i18n="sevRowTenure">תקופת עבודה</span><span class="v" id="sevTenure">—</span></div>
+            <div class="sev-row"><span data-i18n="sevRowFull">פיצויים מלאים (שכר × ותק)</span><span class="v" id="sevFull">—</span></div>
+            <div class="sev-row"><span data-i18n="sevRowFund">כבר נצבר בקופה (הערכה)</span><span class="v" id="sevFund">—</span></div>
+            <div class="sev-row topup"><span data-i18n="sevRowTopup">השלמה שהמעסיק צריך לשלם</span><span class="v" id="sevTopup">—</span></div>
+          </div>
+          <div class="share-row">
+            <a class="btn btn-gold" id="sevWhatsappBtn" href="#" target="_blank" rel="noopener" data-i18n="whatsappBtn">שליחה בוואטסאפ</a>
+          </div>
+        </div>
+        <div class="sev-disclaimer" data-i18n="sevDisclaimer">⚠️ הערכה בלבד, לא ייעוץ משפטי. החישוב המדויק תלוי בהסכם העבודה, בסעיף 14 ובנסיבות הסיום — שווה לבדוק עם עורך דין או רואה חשבון.</div>
+      </div>
+    </div>
+
+    <div class="next-tool">
       <span class="lbl" data-i18n="prevToolLbl">פספסתם את הכלי הראשון?</span>
       <a class="btn" href="#tool1" data-i18n="toTool1">🎁 לכלי מס׳ 1 — הפתעת גירוד ↑</a>
     </div>
@@ -418,8 +507,7 @@
       <h2 data-i18n="soonTitle">המיני־אתרים הבאים</h2>
     </div>
     <ul>
-      <li><span><span class="n">№ 3</span> · <span data-i18n="soon2">כרטיס יום הולדת אינטראקטיבי</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
-      <li><span><span class="n">№ 4</span> · <span data-i18n="soon3">מחולל מחמאות לשליחה לחבר</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
+      <li><span><span class="n">№ 4</span> · <span data-i18n="soon2">כרטיס יום הולדת אינטראקטיבי</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
       <li><span><span class="n">№ 5</span> · <span data-i18n="soon4">חלוקת חשבון במסעדה</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
     </ul>
     <div class="total"><span data-i18n="totalLabel">סך הכול לתשלום</span><span data-i18n="totalValue">0 ₪</span></div>
@@ -447,6 +535,21 @@
       lead:"בכל סרטון אני בונה אתר קטן וחינמי שאפשר להשתמש בו מיד — בלי הרשמה ובלי תשלום. נסו, שתפו, והציעו בתגובות מה לבנות בסרטון הבא.",
       chip1:"אתר חדש בכל סרטון", chip2:"חינם לגמרי", chip3:"הקהל בוחר את הבא",
       navTool1:"🎁 הפתעת גירוד", navNo1:"כלי מס׳ 1", navTool2:"🎡 מה אוכלים היום?", navNo2:"כלי מס׳ 2",
+      navTool3:"🧾 מחשבון פיצויים", navNo3:"כלי מס׳ 3", toTool3:"🧾 לכלי מס׳ 3 — מחשבון פיצויים ↓",
+      sevNo:"כלי מס׳ 3", sevTitle:"מחשבון פיצויי פיטורים",
+      sevSub:"פוטרתם? בודקים בכמה שניות כמה פיצויים מגיעים לכם בערך — כמה כבר נצבר בקופה, וכמה המעסיק צריך להשלים.",
+      sevSalaryLabel:"שכר חודשי ברוטו אחרון (₪)", sevStartLabel:"תאריך תחילת עבודה", sevEndLabel:"תאריך סיום עבודה",
+      sevManualLabel:"או הזינו ותק ידנית (לא חובה)", sevYearsPh:"שנים", sevMonthsPh:"חודשים",
+      sevRateLabel:"הפרשת המעסיק לפיצויים בקופה",
+      sevRateFull:"8.33% — מלאה (סעיף 14 מלא)", sevRatePart:"6% — חלקית",
+      sevCalcBtn:"חשבו את הפיצויים", sevFormHint:"כל החישוב קורה אצלכם בדפדפן — שום נתון לא נשלח לשום מקום.",
+      sevTotalLabel:"סך הפיצויים שמגיעים לכם (הערכה)",
+      sevRowTenure:"תקופת עבודה", sevRowFull:"פיצויים מלאים (שכר × ותק)",
+      sevRowFund:"כבר נצבר בקופה (הערכה)", sevRowTopup:"השלמה שהמעסיק צריך לשלם",
+      sevDisclaimer:"⚠️ הערכה בלבד, לא ייעוץ משפטי. החישוב המדויק תלוי בהסכם העבודה, בסעיף 14 ובנסיבות הסיום — שווה לבדוק עם עורך דין או רואה חשבון.",
+      sevTenureFmt:"{y} שנים ו־{m} חודשים", sevTenureYearsOnly:"{y} שנים", sevTenureMonthsOnly:"{m} חודשים",
+      sevError:"מלאו שכר ותקופת עבודה (תאריכים או ותק ידני) כדי לחשב.",
+      sevWaText:"בדקתי במחשבון הפיצויים החינמי: מגיעים לי בערך {total} ₪ פיצויי פיטורים, ומתוכם השלמה מהמעסיק של {topup} ₪. בדקו גם אתם: ",
       nextToolLbl:"הכלי הבא כבר כאן:", toTool2:"🎡 לכלי מס׳ 2 — גלגל החלטות ↓",
       prevToolLbl:"פספסתם את הכלי הראשון?", toTool1:"🎁 לכלי מס׳ 1 — הפתעת גירוד ↑",
       wheelNo:"כלי מס׳ 2", wheelTitle:"גלגל החלטות — מה אוכלים היום?",
@@ -490,6 +593,21 @@
       lead:"In every video I build a small, free website you can use right away — no signup, no payment. Try it, share it, and suggest in the comments what to build next.",
       chip1:"A new site every video", chip2:"Completely free", chip3:"The audience picks the next one",
       navTool1:"🎁 Scratch Surprise", navNo1:"Tool № 1", navTool2:"🎡 What are we eating?", navNo2:"Tool № 2",
+      navTool3:"🧾 Severance Calculator", navNo3:"Tool № 3", toTool3:"🧾 To Tool № 3 — Severance Calculator ↓",
+      sevNo:"Tool № 3", sevTitle:"Severance Pay Calculator",
+      sevSub:"Got laid off? Check in seconds roughly how much severance you're owed — how much is already in your fund, and how much your employer still has to top up.",
+      sevSalaryLabel:"Last monthly gross salary (₪)", sevStartLabel:"Start date", sevEndLabel:"End date",
+      sevManualLabel:"Or enter seniority manually (optional)", sevYearsPh:"Years", sevMonthsPh:"Months",
+      sevRateLabel:"Employer severance deposits to the fund",
+      sevRateFull:"8.33% — full (full Section 14)", sevRatePart:"6% — partial",
+      sevCalcBtn:"Calculate my severance", sevFormHint:"Everything is calculated in your browser — no data is sent anywhere.",
+      sevTotalLabel:"Total severance you're owed (estimate)",
+      sevRowTenure:"Time worked", sevRowFull:"Full severance (salary × seniority)",
+      sevRowFund:"Already in the fund (estimate)", sevRowTopup:"Top-up the employer must pay",
+      sevDisclaimer:"⚠️ Estimate only, not legal advice. The exact calculation depends on your employment agreement, Section 14 and the circumstances — worth checking with a lawyer or accountant.",
+      sevTenureFmt:"{y} years and {m} months", sevTenureYearsOnly:"{y} years", sevTenureMonthsOnly:"{m} months",
+      sevError:"Enter a salary and a work period (dates or manual seniority) to calculate.",
+      sevWaText:"I checked the free severance calculator: I'm owed about ₪{total} in severance pay, including a ₪{topup} top-up from my employer. Check yours: ",
       nextToolLbl:"The next tool is already here:", toTool2:"🎡 To Tool № 2 — Decision Wheel ↓",
       prevToolLbl:"Missed the first tool?", toTool1:"🎁 To Tool № 1 — Scratch Surprise ↑",
       wheelNo:"Tool № 2", wheelTitle:"Decision Wheel — what are we eating?",
@@ -977,6 +1095,69 @@
     }
   }
 
+  /* ---------- tool #3: severance calculator ---------- */
+  var sevState = null;   /* last computed result, so language toggle can re-render */
+
+  function sevFmt(n){
+    return "₪" + Math.round(n).toLocaleString(lang === "he" ? "he-IL" : "en-US");
+  }
+  function sevTenureText(monthsFloat){
+    var totalMonths = Math.round(monthsFloat);
+    var y = Math.floor(totalMonths / 12), m = totalMonths % 12;
+    if (y > 0 && m > 0) return t("sevTenureFmt").replace("{y}", y).replace("{m}", m);
+    if (y > 0) return t("sevTenureYearsOnly").replace("{y}", y);
+    return t("sevTenureMonthsOnly").replace("{m}", m);
+  }
+  function sevMonthsWorked(){
+    /* manual seniority wins when filled in */
+    var yv = $("sevYears").value, mv = $("sevMonths").value;
+    if (yv !== "" || mv !== ""){
+      var months = (parseFloat(yv) || 0) * 12 + (parseFloat(mv) || 0);
+      return months > 0 ? months : null;
+    }
+    var s = $("sevStart").value, e = $("sevEnd").value;
+    if (!s || !e) return null;
+    var start = new Date(s + "T00:00:00"), end = new Date(e + "T00:00:00");
+    if (isNaN(start) || isNaN(end) || end <= start) return null;
+    var days = (end - start) / 86400000;
+    return days / 30.4375;   /* average month length */
+  }
+  function sevRender(){
+    if (!sevState) return;
+    var r = sevState;
+    $("sevTotal").textContent = sevFmt(r.full);
+    $("sevTenure").textContent = sevTenureText(r.months);
+    $("sevFull").textContent = sevFmt(r.full);
+    $("sevFund").textContent = sevFmt(r.fund);
+    $("sevTopup").textContent = sevFmt(r.topup);
+    var base = location.href.split("#")[0];
+    var wa = t("sevWaText")
+      .replace("{total}", Math.round(r.full).toLocaleString("he-IL"))
+      .replace("{topup}", Math.round(r.topup).toLocaleString("he-IL")) + base + "#tool3";
+    $("sevWhatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(wa);
+  }
+  $("sevForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var salary = parseFloat($("sevSalary").value);
+    var months = sevMonthsWorked();
+    if (!(salary > 0) || !months){
+      $("sevResult").hidden = true;
+      sevState = null;
+      alert(t("sevError"));
+      return;
+    }
+    var rate = parseFloat($("sevRate").value) || 0.0833;
+    var years = months / 12;
+    var full = salary * years;                 /* full severance: last salary × years */
+    var fund = salary * rate * months;         /* what the employer's deposits add up to */
+    if (fund > full) fund = full;
+    var topup = Math.max(0, full - fund);      /* employer top-up */
+    sevState = { months: months, full: full, fund: fund, topup: topup };
+    $("sevResult").hidden = false;
+    sevRender();
+    $("sevResult").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+
   /* ---------- language toggle ---------- */
   function applyLang(next){
     lang = next;
@@ -1002,6 +1183,7 @@
       $("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(t("waText") + currentLink);
     }
     wheelOnLang();
+    sevRender();
   }
   $("langBtn").addEventListener("click", function(){
     applyLang(lang === "he" ? "en" : "he");
