@@ -292,6 +292,44 @@
     flex:1; display:flex; align-items:center; justify-content:center;
     border:2px solid var(--ink); background:#fffdf6; font-weight:900; font-size:1.4rem;
   }
+
+  /* ---------- bill splitter: modes & by-order ---------- */
+  .bill-modes{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:22px}
+  .bill-modes button{
+    font:inherit; color:var(--ink); -webkit-appearance:none; appearance:none; border-radius:0;
+    font-weight:900; text-align:center; cursor:pointer; font-size:1.05rem;
+    border:3px solid var(--ink); background:var(--paper2); padding:12px 8px;
+  }
+  .bill-modes button[aria-pressed="true"]{background:var(--gold-light); box-shadow:4px 4px 0 var(--ink)}
+  .bi-section-title{font-weight:900; font-size:1.15rem; margin:22px 0 10px}
+  .bi-section-title:first-child{margin-top:0}
+  .bi-rows{display:flex; flex-direction:column; gap:9px}
+  .bi-row{display:flex; gap:9px; align-items:stretch}
+  .bi-row input{flex:1; min-width:0}
+  .bi-row .bi-price{flex:0 0 110px}
+  .bi-del{
+    font:inherit; font-weight:900; cursor:pointer; border:2px solid var(--ink);
+    background:var(--paper2); color:var(--red-dark); padding:0 14px;
+    -webkit-appearance:none; appearance:none; border-radius:0;
+  }
+  .bi-del:hover{background:var(--red); color:#fff8ea}
+  .bi-del:disabled{opacity:.35; cursor:not-allowed}
+  .bi-sharers{display:flex; flex-wrap:wrap; gap:7px; margin:7px 0 16px; align-items:center}
+  .bi-sharers .lbl{font-weight:800; color:var(--ink-soft); font-size:.92rem}
+  .bi-chip{
+    font:inherit; font-weight:800; cursor:pointer; border:2px solid var(--ink);
+    background:#fffdf6; color:var(--ink); padding:4px 12px; border-radius:999px;
+    -webkit-appearance:none; appearance:none;
+  }
+  .bi-chip[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+  .bi-cards{display:flex; flex-direction:column; gap:12px; margin-top:14px}
+  .bi-card{border:2px solid var(--ink); background:#fffdf6; padding:14px 16px; box-shadow:3px 3px 0 var(--ink)}
+  .bi-card-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px}
+  .bi-card-head .nm{font-weight:900; font-size:1.15rem; overflow-wrap:anywhere}
+  .bi-card-head .amt{font-weight:900; font-size:1.35rem; color:var(--red-dark); white-space:nowrap}
+  .bi-card .sev-rows{margin-top:8px}
+  .bi-card .sev-row{font-size:.98rem; padding:6px 2px}
+  @media (max-width:760px){ .bi-row .bi-price{flex-basis:92px} }
 </style>
 </head>
 <body>
@@ -528,9 +566,14 @@
       <span class="tool-no" data-i18n="billNo">כלי מס׳ 4</span>
       <h2 data-i18n="billTitle">חלוקת חשבון במסעדה</h2>
     </div>
-    <p class="sub" data-i18n="billSub">סוף הארוחה, הוויכוח הקבוע: כמה כל אחד שם? מכניסים את החשבון, בוחרים טיפ — וכל אחד יודע בדיוק כמה לשלם. את הסיכום שולחים לוואטסאפ של הקבוצה.</p>
+    <p class="sub" data-i18n="billSub">סוף הארוחה, הוויכוח הקבוע: כמה כל אחד שם? אפשר לחלק שווה בשווה — או לפי מה שכל אחד הזמין באמת, כולל מי שרק שתה בירה ומי שלא נגע באלכוהול. את הסיכום שולחים לוואטסאפ של הקבוצה.</p>
 
-    <div class="grid">
+    <div class="bill-modes" id="billModePicker" role="group" aria-label="Split mode">
+      <button type="button" data-mode="equal" aria-pressed="true" data-i18n="billModeEqual">⚖️ שווה בשווה</button>
+      <button type="button" data-mode="items" aria-pressed="false" data-i18n="billModeItems">🧾 לפי הזמנה</button>
+    </div>
+
+    <div class="grid" id="billEqualMode">
       <form id="billForm" autocomplete="off">
         <label for="billAmount" data-i18n="billAmountLabel">סכום החשבון (₪)</label>
         <input type="number" id="billAmount" min="0" step="any" inputmode="decimal" placeholder="400">
@@ -571,6 +614,54 @@
           </div>
         </div>
         <div class="sev-disclaimer" data-i18n="billNote">🍽️ הטיפ המקובל במסעדות בישראל הוא 10%–15%. הסכום לכל אחד מעוגל לשקל הקרוב, כדי שאף אחד לא יתחיל לחפש מטבעות.</div>
+      </div>
+    </div>
+
+    <div id="billItemMode" hidden>
+      <div class="grid">
+        <div>
+          <div class="bi-section-title" data-i18n="biDinersTitle">הסועדים</div>
+          <div class="bi-rows" id="biDinerRows"></div>
+          <div class="share-row">
+            <button class="btn" id="biAddDinerBtn" type="button" data-i18n="biAddDiner">+ הוספת סועד</button>
+          </div>
+
+          <div class="bi-section-title" data-i18n="biItemsTitle">מה הזמנתם?</div>
+          <div id="biItemRows"></div>
+          <div class="share-row">
+            <button class="btn" id="biAddItemBtn" type="button" data-i18n="biAddItem">+ הוספת פריט</button>
+          </div>
+          <p class="hint" data-i18n="biItemsHint">סמנו לכל פריט מי חולק אותו. פריט שלא סומן לאף אחד — מתחלק בין כולם.</p>
+
+          <label data-i18n="billTipLabel">כמה טיפ?</label>
+          <div class="tip-grid" id="biTipPicker" role="group" aria-label="Tip">
+            <button type="button" data-tip="10" aria-pressed="false">10%</button>
+            <button type="button" data-tip="12" aria-pressed="true">12%</button>
+            <button type="button" data-tip="15" aria-pressed="false">15%</button>
+            <button type="button" data-tip="18" aria-pressed="false">18%</button>
+          </div>
+          <input type="number" id="biTipCustom" min="0" max="100" step="any" inputmode="decimal" data-i18n-ph="billCustomPh" placeholder="או אחוז אחר…" style="margin-top:10px" aria-label="Custom tip percent">
+
+          <button class="btn btn-red btn-block" id="biCalcBtn" type="button" data-i18n="biCalcBtn">חשבו מי משלם כמה</button>
+          <p class="hint" data-i18n="billFormHint">כל החישוב קורה אצלכם בדפדפן — שום נתון לא נשלח לשום מקום.</p>
+        </div>
+
+        <div>
+          <div class="sev-result" id="biResult" hidden aria-live="polite">
+            <div class="sev-total-label" data-i18n="biResultTitle">כמה כל אחד שם</div>
+            <div class="bi-cards" id="biCards"></div>
+            <div class="sev-rows">
+              <div class="sev-row"><span data-i18n="billRowSub">החשבון</span><span class="v" id="biRowBillV">—</span></div>
+              <div class="sev-row"><span id="biRowTipLbl">טיפ</span><span class="v" id="biRowTipV">—</span></div>
+              <div class="sev-row topup"><span data-i18n="billRowTotal">סך הכול</span><span class="v" id="biRowGrandV">—</span></div>
+            </div>
+            <p class="hint" id="biRoundNote" hidden></p>
+            <div class="share-row">
+              <a class="btn btn-gold" id="biWhatsappBtn" href="#" target="_blank" rel="noopener" data-i18n="whatsappBtn">שליחה בוואטסאפ</a>
+            </div>
+          </div>
+          <div class="sev-disclaimer" data-i18n="biNote">🧾 הטיפ מתחלק בין הסועדים ביחס לחלק של כל אחד בחשבון — מי שהזמין יותר, משלם יותר טיפ. הוגן, לא?</div>
+        </div>
       </div>
     </div>
 
@@ -617,7 +708,7 @@
       navTool3:"🧾 מחשבון פיצויים", navNo3:"כלי מס׳ 3", toTool3:"🧾 לכלי מס׳ 3 — מחשבון פיצויים ↓",
       navTool4:"🍽️ חלוקת חשבון", navNo4:"כלי מס׳ 4", toTool4:"🍽️ לכלי מס׳ 4 — חלוקת חשבון ↓",
       billNo:"כלי מס׳ 4", billTitle:"חלוקת חשבון במסעדה",
-      billSub:"סוף הארוחה, הוויכוח הקבוע: כמה כל אחד שם? מכניסים את החשבון, בוחרים טיפ — וכל אחד יודע בדיוק כמה לשלם. את הסיכום שולחים לוואטסאפ של הקבוצה.",
+      billSub:"סוף הארוחה, הוויכוח הקבוע: כמה כל אחד שם? אפשר לחלק שווה בשווה — או לפי מה שכל אחד הזמין באמת, כולל מי שרק שתה בירה ומי שלא נגע באלכוהול. את הסיכום שולחים לוואטסאפ של הקבוצה.",
       billAmountLabel:"סכום החשבון (₪)", billTipLabel:"כמה טיפ?", billCustomPh:"או אחוז אחר…",
       billDinersLabel:"כמה סועדים?", billCalcBtn:"חשבו כמה כל אחד שם",
       billFormHint:"כל החישוב קורה אצלכם בדפדפן — שום נתון לא נשלח לשום מקום.",
@@ -627,6 +718,20 @@
       billError:"הכניסו סכום חשבון כדי לחשב.",
       billNote:"🍽️ הטיפ המקובל במסעדות בישראל הוא 10%–15%. הסכום לכל אחד מעוגל לשקל הקרוב, כדי שאף אחד לא יתחיל לחפש מטבעות.",
       billWaText:"חילקנו את החשבון במסעדה 🍽️ החשבון יצא {bill} ₪, טיפ {tip} ₪, סך הכול {total} ₪ — כל אחד שם {per} ₪! חשבו גם אתם בחינם: ",
+      billModeEqual:"⚖️ שווה בשווה", billModeItems:"🧾 לפי הזמנה",
+      biDinersTitle:"הסועדים", biAddDiner:"+ הוספת סועד",
+      biItemsTitle:"מה הזמנתם?", biAddItem:"+ הוספת פריט",
+      biItemsHint:"סמנו לכל פריט מי חולק אותו. פריט שלא סומן לאף אחד — מתחלק בין כולם.",
+      biCalcBtn:"חשבו מי משלם כמה", biResultTitle:"כמה כל אחד שם",
+      biNote:"🧾 הטיפ מתחלק בין הסועדים ביחס לחלק של כל אחד בחשבון — מי שהזמין יותר, משלם יותר טיפ. הוגן, לא?",
+      biDinerPrefix:"סועד", biItemNamePh:"שם הפריט", biItemPricePh:"מחיר ₪",
+      biShareLbl:"מי חולק?",
+      biRowBase:"מההזמנה", biRowTipShare:"חלק בטיפ",
+      biError:"הוסיפו לפחות פריט אחד עם מחיר כדי לחשב.",
+      biRoundFmt:"הסכומים עוגלו לאגורה הקרובה; הפרש עיגול של {diff} ₪ נספג אצל הסועד האחרון, כדי שהחלקים יסתכמו בדיוק לסך הכולל.",
+      biWaHead:"חילקנו את החשבון לפי הזמנה 🍽️",
+      biWaFoot:"סך הכול {grand} ₪ (חשבון {bill} ₪ + טיפ {pct}% = {tip} ₪). חשבו גם אתם בחינם: ",
+      biItemDefaults:["מנה עיקרית","שתייה","אלכוהול","קינוח משותף"],
       sevNo:"כלי מס׳ 3", sevTitle:"מחשבון פיצויי פיטורים",
       sevSub:"פוטרתם? בודקים בכמה שניות כמה פיצויים מגיעים לכם בערך — כמה כבר נצבר בקופה, וכמה המעסיק צריך להשלים.",
       sevSalaryLabel:"שכר חודשי ברוטו אחרון (₪)", sevStartLabel:"תאריך תחילת עבודה", sevEndLabel:"תאריך סיום עבודה",
@@ -687,7 +792,7 @@
       navTool3:"🧾 Severance Calculator", navNo3:"Tool № 3", toTool3:"🧾 To Tool № 3 — Severance Calculator ↓",
       navTool4:"🍽️ Bill Splitter", navNo4:"Tool № 4", toTool4:"🍽️ To Tool № 4 — Bill Splitter ↓",
       billNo:"Tool № 4", billTitle:"Restaurant Bill Splitter",
-      billSub:"End of the meal, the usual argument: how much does everyone put in? Enter the bill, pick a tip — and everyone knows exactly what to pay. Send the summary to the group chat.",
+      billSub:"End of the meal, the usual argument: how much does everyone put in? Split it equally — or by what each person actually ordered, including the one who only had a beer and the one who skipped the alcohol. Send the summary to the group chat.",
       billAmountLabel:"Bill total (₪)", billTipLabel:"How much tip?", billCustomPh:"Or another %…",
       billDinersLabel:"How many diners?", billCalcBtn:"Split the bill",
       billFormHint:"Everything is calculated in your browser — no data is sent anywhere.",
@@ -697,6 +802,20 @@
       billError:"Enter the bill total to calculate.",
       billNote:"🍽️ The usual tip in Israeli restaurants is 10%–15%. The per-person amount is rounded to the nearest shekel, so nobody has to hunt for coins.",
       billWaText:"We split the restaurant bill 🍽️ The bill was ₪{bill}, tip ₪{tip}, total ₪{total} — each of us pays ₪{per}! Try it free: ",
+      billModeEqual:"⚖️ Split equally", billModeItems:"🧾 By order",
+      biDinersTitle:"The diners", biAddDiner:"+ Add diner",
+      biItemsTitle:"What did you order?", biAddItem:"+ Add item",
+      biItemsHint:"Mark who shares each item. An item marked for nobody is split between everyone.",
+      biCalcBtn:"Calculate who pays what", biResultTitle:"What each person pays",
+      biNote:"🧾 The tip is split in proportion to each diner's share of the bill — whoever ordered more, pays more tip. Fair, right?",
+      biDinerPrefix:"Diner", biItemNamePh:"Item name", biItemPricePh:"Price ₪",
+      biShareLbl:"Who shares?",
+      biRowBase:"From the order", biRowTipShare:"Tip share",
+      biError:"Add at least one item with a price to calculate.",
+      biRoundFmt:"Amounts are rounded to the nearest agora; a rounding difference of ₪{diff} was absorbed by the last diner, so the parts add up exactly to the total.",
+      biWaHead:"We split the bill by order 🍽️",
+      biWaFoot:"Total ₪{grand} (bill ₪{bill} + {pct}% tip = ₪{tip}). Try it free: ",
+      biItemDefaults:["Main course","Drink","Alcohol","Shared dessert"],
       sevNo:"Tool № 3", sevTitle:"Severance Pay Calculator",
       sevSub:"Got laid off? Check in seconds roughly how much severance you're owed — how much is already in your fund, and how much your employer still has to top up.",
       sevSalaryLabel:"Last monthly gross salary (₪)", sevStartLabel:"Start date", sevEndLabel:"End date",
@@ -1347,6 +1466,315 @@
     $("billResult").scrollIntoView({behavior:"smooth", block:"nearest"});
   });
 
+  /* ---------- tool #4b: bill split by order (unequal) ---------- */
+  var billMode = "equal";
+  var biDiners = [], biItems = [];
+  var biDirty = false;    /* user edited diners/items: don't re-seed on language change */
+  var biTipPct = 12;
+  var biState = null;     /* last computed by-order result */
+
+  function biDefaultDiners(){
+    return [t("biDinerPrefix") + " 1", t("biDinerPrefix") + " 2"];
+  }
+  function biAllIndices(){
+    var all = [];
+    for (var i = 0; i < biDiners.length; i++) all.push(i);
+    return all;
+  }
+  function biSeed(){
+    biDiners = biDefaultDiners();
+    biItems = I18N[lang].biItemDefaults.map(function(nm){
+      return { name: nm, price: "", sharers: biAllIndices() };
+    });
+  }
+  function fmtNum(n){
+    var r = Math.round(n * 100) / 100;
+    var frac = Math.abs(r % 1) > 0.0001 ? 2 : 0;
+    return r.toLocaleString(lang === "he" ? "he-IL" : "en-US",
+      { minimumFractionDigits: frac, maximumFractionDigits: 2 });
+  }
+  function fmtMoney(n){ return "₪" + fmtNum(n); }
+
+  function biCompute(diners, items, pct){
+    var n = diners.length;
+    var bases = diners.map(function(){ return 0; });
+    var bill = 0;
+    items.forEach(function(it){
+      var price = parseFloat(it.price);
+      if (!(price > 0)) return;
+      var sh = (it.sharers && it.sharers.length)
+        ? it.sharers
+        : diners.map(function(_, i){ return i; });   /* no one marked -> shared by everyone */
+      bill += price;
+      var each = price / sh.length;
+      sh.forEach(function(di){ if (di >= 0 && di < n) bases[di] += each; });
+    });
+    var tipTotal = bill * pct / 100;
+    var rows = diners.map(function(name, i){
+      var tip = bill > 0 ? tipTotal * bases[i] / bill : 0;   /* tip split in proportion to each base */
+      return { name: name, base: bases[i], tip: tip, total: bases[i] + tip };
+    });
+    var grand = Math.round((bill + tipTotal) * 100) / 100;
+    var sum = 0;
+    rows.forEach(function(r){
+      r.total = Math.round(r.total * 100) / 100;
+      r.base  = Math.round(r.base  * 100) / 100;
+      r.tip   = Math.round((r.total - r.base) * 100) / 100;
+      sum += r.total;
+    });
+    var diff = Math.round((grand - sum) * 100) / 100;
+    if (diff !== 0 && rows.length){
+      /* absorb the agorot difference in the last diner's total so the parts sum to the grand total */
+      rows[rows.length - 1].total = Math.round((rows[rows.length - 1].total + diff) * 100) / 100;
+    }
+    return { rows: rows, bill: Math.round(bill * 100) / 100, pct: pct,
+             tipTotal: Math.round(tipTotal * 100) / 100, grand: grand, roundingDiff: diff };
+  }
+
+  function biTip(){
+    var custom = $("biTipCustom").value;
+    if (custom !== "" && !isNaN(parseFloat(custom))) return Math.max(0, parseFloat(custom));
+    return biTipPct;
+  }
+  function biMaybeRecalc(){
+    if (!biState) return;
+    var res = biCompute(biDiners, biItems, biTip());
+    if (res.bill > 0){
+      biState = res;
+      biRenderResult();
+    } else {
+      biState = null;
+      $("biResult").hidden = true;
+    }
+  }
+
+  function biRenderDiners(){
+    var box = $("biDinerRows");
+    box.innerHTML = "";
+    biDiners.forEach(function(name, i){
+      var row = document.createElement("div");
+      row.className = "bi-row";
+      var input = document.createElement("input");
+      input.type = "text"; input.value = name; input.maxLength = 24;
+      input.setAttribute("aria-label", t("biDinersTitle") + " " + (i + 1));
+      input.addEventListener("input", function(){
+        biDiners[i] = input.value;
+        biDirty = true;
+        biRenderSharers();
+        biMaybeRecalc();
+      });
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "bi-del"; del.textContent = "✕";
+      del.setAttribute("aria-label", "✕ " + name);
+      del.disabled = biDiners.length <= 2;
+      del.addEventListener("click", function(){
+        if (biDiners.length <= 2) return;
+        biDiners.splice(i, 1);
+        biItems.forEach(function(it){
+          it.sharers = it.sharers
+            .filter(function(di){ return di !== i; })
+            .map(function(di){ return di > i ? di - 1 : di; });
+        });
+        biDirty = true;
+        biRenderDiners(); biRenderItems(); biMaybeRecalc();
+      });
+      row.appendChild(input); row.appendChild(del);
+      box.appendChild(row);
+    });
+    $("biAddDinerBtn").disabled = biDiners.length >= 12;
+  }
+
+  function biRenderItems(){
+    var box = $("biItemRows");
+    box.innerHTML = "";
+    biItems.forEach(function(it, i){
+      var wrap = document.createElement("div");
+      var row = document.createElement("div");
+      row.className = "bi-row";
+      var nameIn = document.createElement("input");
+      nameIn.type = "text"; nameIn.value = it.name; nameIn.maxLength = 30;
+      nameIn.placeholder = t("biItemNamePh");
+      nameIn.setAttribute("aria-label", t("biItemNamePh"));
+      nameIn.addEventListener("input", function(){
+        biItems[i].name = nameIn.value;
+        biDirty = true;
+      });
+      var priceIn = document.createElement("input");
+      priceIn.type = "number"; priceIn.min = "0"; priceIn.step = "any"; priceIn.inputMode = "decimal";
+      priceIn.className = "bi-price";
+      priceIn.value = it.price;
+      priceIn.placeholder = t("biItemPricePh");
+      priceIn.setAttribute("aria-label", t("biItemPricePh"));
+      priceIn.addEventListener("input", function(){
+        biItems[i].price = priceIn.value;
+        biDirty = true;
+        biMaybeRecalc();
+      });
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "bi-del"; del.textContent = "✕";
+      del.setAttribute("aria-label", "✕ " + it.name);
+      del.disabled = biItems.length <= 1;
+      del.addEventListener("click", function(){
+        if (biItems.length <= 1) return;
+        biItems.splice(i, 1);
+        biDirty = true;
+        biRenderItems(); biMaybeRecalc();
+      });
+      row.appendChild(nameIn); row.appendChild(priceIn); row.appendChild(del);
+      var sh = document.createElement("div");
+      sh.className = "bi-sharers"; sh.setAttribute("data-item", i);
+      wrap.appendChild(row); wrap.appendChild(sh);
+      box.appendChild(wrap);
+    });
+    biRenderSharers();
+  }
+
+  function biRenderSharers(){
+    Array.prototype.forEach.call($("biItemRows").querySelectorAll(".bi-sharers"), function(sh){
+      var it = biItems[parseInt(sh.getAttribute("data-item"), 10)];
+      if (!it) return;
+      sh.innerHTML = "";
+      var lbl = document.createElement("span");
+      lbl.className = "lbl"; lbl.textContent = t("biShareLbl");
+      sh.appendChild(lbl);
+      biDiners.forEach(function(name, di){
+        var chip = document.createElement("button");
+        chip.type = "button"; chip.className = "bi-chip";
+        chip.textContent = name || (t("biDinerPrefix") + " " + (di + 1));
+        var on = it.sharers.indexOf(di) !== -1;
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+        chip.addEventListener("click", function(){
+          var idx = it.sharers.indexOf(di);
+          if (idx === -1) it.sharers.push(di); else it.sharers.splice(idx, 1);
+          it.sharers.sort(function(a, b){ return a - b; });
+          biDirty = true;
+          biRenderSharers();
+          biMaybeRecalc();
+        });
+        sh.appendChild(chip);
+      });
+    });
+  }
+
+  function biRenderResult(){
+    if (!biState) return;
+    var r = biState;
+    var box = $("biCards");
+    box.innerHTML = "";
+    r.rows.forEach(function(row){
+      var card = document.createElement("div");
+      card.className = "bi-card";
+      var head = document.createElement("div");
+      head.className = "bi-card-head";
+      var nm = document.createElement("span");
+      nm.className = "nm"; nm.textContent = row.name;
+      var amt = document.createElement("span");
+      amt.className = "amt"; amt.textContent = fmtMoney(row.total);
+      head.appendChild(nm); head.appendChild(amt);
+      card.appendChild(head);
+      var rowsBox = document.createElement("div");
+      rowsBox.className = "sev-rows";
+      [[t("biRowBase"), row.base], [t("biRowTipShare"), row.tip]].forEach(function(pair){
+        var sr = document.createElement("div");
+        sr.className = "sev-row";
+        var a = document.createElement("span"); a.textContent = pair[0];
+        var b = document.createElement("span"); b.className = "v"; b.textContent = fmtMoney(pair[1]);
+        sr.appendChild(a); sr.appendChild(b);
+        rowsBox.appendChild(sr);
+      });
+      card.appendChild(rowsBox);
+      box.appendChild(card);
+    });
+    $("biRowBillV").textContent = fmtMoney(r.bill);
+    $("biRowTipLbl").textContent = t("billTipFmt").replace("{pct}", r.pct);
+    $("biRowTipV").textContent = fmtMoney(r.tipTotal);
+    $("biRowGrandV").textContent = fmtMoney(r.grand);
+    if (r.roundingDiff !== 0){
+      $("biRoundNote").hidden = false;
+      $("biRoundNote").textContent = t("biRoundFmt").replace("{diff}", fmtNum(Math.abs(r.roundingDiff)));
+    } else {
+      $("biRoundNote").hidden = true;
+    }
+    var base = location.href.split("#")[0];
+    var lines = r.rows.map(function(row){
+      return (row.name || t("biDinerPrefix")) + ": " + fmtNum(row.total) + " ₪";
+    });
+    var wa = t("biWaHead") + "\n" + lines.join("\n") + "\n" +
+      t("biWaFoot")
+        .replace("{grand}", fmtNum(r.grand))
+        .replace("{bill}", fmtNum(r.bill))
+        .replace("{pct}", r.pct)
+        .replace("{tip}", fmtNum(r.tipTotal))
+      + base + "#tool4";
+    $("biWhatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(wa);
+  }
+
+  function biCalc(){
+    var res = biCompute(biDiners, biItems, biTip());
+    if (!(res.bill > 0)){
+      $("biResult").hidden = true;
+      biState = null;
+      alert(t("biError"));
+      return;
+    }
+    biState = res;
+    $("biResult").hidden = false;
+    biRenderResult();
+    $("biResult").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  function biSetMode(mode){
+    billMode = mode;
+    Array.prototype.forEach.call($("billModePicker").querySelectorAll("button"), function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === mode ? "true" : "false");
+    });
+    $("billEqualMode").hidden = mode !== "equal";
+    $("billItemMode").hidden = mode !== "items";
+  }
+  $("billModePicker").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-mode]");
+    if (btn) biSetMode(btn.getAttribute("data-mode"));
+  });
+  $("biAddDinerBtn").addEventListener("click", function(){
+    if (biDiners.length >= 12) return;
+    var wasAll = biItems.map(function(it){ return it.sharers.length === biDiners.length; });
+    biDiners.push(t("biDinerPrefix") + " " + (biDiners.length + 1));
+    var ni = biDiners.length - 1;
+    biItems.forEach(function(it, i){ if (wasAll[i]) it.sharers.push(ni); });
+    biDirty = true;
+    biRenderDiners(); biRenderItems(); biMaybeRecalc();
+  });
+  $("biAddItemBtn").addEventListener("click", function(){
+    biItems.push({ name: "", price: "", sharers: biAllIndices() });
+    biDirty = true;
+    biRenderItems();
+  });
+  $("biTipPicker").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-tip]");
+    if (!btn) return;
+    biTipPct = parseFloat(btn.getAttribute("data-tip"));
+    $("biTipCustom").value = "";
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    biMaybeRecalc();
+  });
+  $("biTipCustom").addEventListener("input", function(){
+    if (this.value !== ""){
+      Array.prototype.forEach.call($("biTipPicker").querySelectorAll("button"), function(b){
+        b.setAttribute("aria-pressed", "false");
+      });
+    }
+    biMaybeRecalc();
+  });
+  $("biCalcBtn").addEventListener("click", biCalc);
+
+  function biOnLang(){
+    if (!biDirty) biSeed();
+    biRenderDiners(); biRenderItems();
+    biRenderResult();
+  }
+
   /* ---------- language toggle ---------- */
   function applyLang(next){
     lang = next;
@@ -1374,6 +1802,7 @@
     wheelOnLang();
     sevRender();
     billRender();
+    biOnLang();
   }
   $("langBtn").addEventListener("click", function(){
     applyLang(lang === "he" ? "en" : "he");
@@ -1382,6 +1811,7 @@
   /* ---------- init ---------- */
   refreshPreview();
   renderOptRows(); drawWheel(); renderWheelResult();
+  biSeed(); biRenderDiners(); biRenderItems();
   var incoming = surpriseFromHash();
   if (incoming) showRecipient(incoming);
   var incomingWheel = wheelFromHash();
