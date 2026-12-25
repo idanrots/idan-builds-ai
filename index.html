@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>בונה עם AI — אתרים קטנים וחינמיים</title>
-<meta name="description" content="בכל סרטון אתר קטן וחינמי שאפשר להשתמש בו מיד. כלי מס' 1: הפתעת גירוד. כלי מס' 2: גלגל החלטות — מה אוכלים היום? כלי מס' 3: מחשבון פיצויי פיטורים.">
+<meta name="description" content="בכל סרטון אתר קטן וחינמי שאפשר להשתמש בו מיד. כלי מס' 1: הפתעת גירוד. כלי מס' 2: גלגל החלטות — מה אוכלים היום? כלי מס' 3: מחשבון פיצויי פיטורים. כלי מס' 4: חלוקת חשבון במסעדה.">
 <style>
   :root{
     --cream:#f3e8cf; --paper:#fff8ea; --paper2:#fbf0d8;
@@ -271,6 +271,27 @@
     margin-top:16px; font-size:.92rem; color:var(--ink-soft);
     border:2px dashed var(--ink); background:var(--paper); padding:12px 14px;
   }
+
+  /* ---------- bill splitter (tool #4) ---------- */
+  .bill-card{margin-top:34px}
+  .tip-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+  .tip-grid button{
+    font:inherit; color:var(--ink); -webkit-appearance:none; appearance:none; border-radius:0;
+    font-weight:800; text-align:center; cursor:pointer;
+    border:2px solid var(--ink); background:var(--paper2); padding:10px 6px;
+  }
+  .tip-grid button[aria-pressed="true"]{background:var(--gold-light); box-shadow:3px 3px 0 var(--ink)}
+  .stepper{display:flex; gap:10px; align-items:stretch}
+  .stepper button{
+    font:inherit; font-weight:900; font-size:1.5rem; line-height:1; cursor:pointer;
+    width:62px; border:2px solid var(--ink); background:var(--paper2); color:var(--ink);
+    -webkit-appearance:none; appearance:none; border-radius:0;
+  }
+  .stepper button:active{background:var(--gold-light)}
+  .stepper .count{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--ink); background:#fffdf6; font-weight:900; font-size:1.4rem;
+  }
 </style>
 </head>
 <body>
@@ -299,6 +320,7 @@
     <a href="#tool1"><span data-i18n="navTool1">🎁 הפתעת גירוד</span><span class="n" data-i18n="navNo1">כלי מס׳ 1</span></a>
     <a href="#tool2"><span data-i18n="navTool2">🎡 מה אוכלים היום?</span><span class="n" data-i18n="navNo2">כלי מס׳ 2</span></a>
     <a href="#tool3"><span data-i18n="navTool3">🧾 מחשבון פיצויים</span><span class="n" data-i18n="navNo3">כלי מס׳ 3</span></a>
+    <a href="#tool4"><span data-i18n="navTool4">🍽️ חלוקת חשבון</span><span class="n" data-i18n="navNo4">כלי מס׳ 4</span></a>
   </nav>
 
   <!-- ===== Tool #1 ===== -->
@@ -495,6 +517,64 @@
     </div>
 
     <div class="next-tool">
+      <span class="lbl" data-i18n="nextToolLbl">הכלי הבא כבר כאן:</span>
+      <a class="btn btn-gold" href="#tool4" data-i18n="toTool4">🍽️ לכלי מס׳ 4 — חלוקת חשבון ↓</a>
+    </div>
+  </section>
+
+  <!-- ===== Tool #4 ===== -->
+  <section class="card bill-card" id="tool4">
+    <div class="card-head">
+      <span class="tool-no" data-i18n="billNo">כלי מס׳ 4</span>
+      <h2 data-i18n="billTitle">חלוקת חשבון במסעדה</h2>
+    </div>
+    <p class="sub" data-i18n="billSub">סוף הארוחה, הוויכוח הקבוע: כמה כל אחד שם? מכניסים את החשבון, בוחרים טיפ — וכל אחד יודע בדיוק כמה לשלם. את הסיכום שולחים לוואטסאפ של הקבוצה.</p>
+
+    <div class="grid">
+      <form id="billForm" autocomplete="off">
+        <label for="billAmount" data-i18n="billAmountLabel">סכום החשבון (₪)</label>
+        <input type="number" id="billAmount" min="0" step="any" inputmode="decimal" placeholder="400">
+
+        <label data-i18n="billTipLabel">כמה טיפ?</label>
+        <div class="tip-grid" id="tipPicker" role="group" aria-label="Tip">
+          <button type="button" data-tip="10" aria-pressed="false">10%</button>
+          <button type="button" data-tip="12" aria-pressed="true">12%</button>
+          <button type="button" data-tip="15" aria-pressed="false">15%</button>
+          <button type="button" data-tip="18" aria-pressed="false">18%</button>
+        </div>
+        <input type="number" id="tipCustom" min="0" max="100" step="any" inputmode="decimal" data-i18n-ph="billCustomPh" placeholder="או אחוז אחר…" style="margin-top:10px" aria-label="Custom tip percent">
+
+        <label data-i18n="billDinersLabel">כמה סועדים?</label>
+        <div class="stepper">
+          <button type="button" id="dinersMinus" aria-label="−">−</button>
+          <div class="count" id="dinersCount">4</div>
+          <button type="button" id="dinersPlus" aria-label="+">+</button>
+        </div>
+
+        <button class="btn btn-red btn-block" type="submit" data-i18n="billCalcBtn">חשבו כמה כל אחד שם</button>
+        <p class="hint" data-i18n="billFormHint">כל החישוב קורה אצלכם בדפדפן — שום נתון לא נשלח לשום מקום.</p>
+      </form>
+
+      <div>
+        <div class="sev-result" id="billResult" hidden aria-live="polite">
+          <div class="sev-total-label" data-i18n="billPerLabel">כל אחד שם</div>
+          <div class="sev-total" id="billPer">₪0</div>
+          <div class="sev-rows">
+            <div class="sev-row"><span data-i18n="billRowSub">החשבון</span><span class="v" id="billRowSubV">—</span></div>
+            <div class="sev-row"><span id="billRowTipLbl">טיפ</span><span class="v" id="billRowTipV">—</span></div>
+            <div class="sev-row"><span data-i18n="billRowTotal">סך הכול</span><span class="v" id="billRowTotalV">—</span></div>
+            <div class="sev-row"><span data-i18n="billRowDiners">מספר סועדים</span><span class="v" id="billRowDinersV">—</span></div>
+          </div>
+          <p class="hint" id="billRoundNote" hidden></p>
+          <div class="share-row">
+            <a class="btn btn-gold" id="billWhatsappBtn" href="#" target="_blank" rel="noopener" data-i18n="whatsappBtn">שליחה בוואטסאפ</a>
+          </div>
+        </div>
+        <div class="sev-disclaimer" data-i18n="billNote">🍽️ הטיפ המקובל במסעדות בישראל הוא 10%–15%. הסכום לכל אחד מעוגל לשקל הקרוב, כדי שאף אחד לא יתחיל לחפש מטבעות.</div>
+      </div>
+    </div>
+
+    <div class="next-tool">
       <span class="lbl" data-i18n="prevToolLbl">פספסתם את הכלי הראשון?</span>
       <a class="btn" href="#tool1" data-i18n="toTool1">🎁 לכלי מס׳ 1 — הפתעת גירוד ↑</a>
     </div>
@@ -507,8 +587,7 @@
       <h2 data-i18n="soonTitle">המיני־אתרים הבאים</h2>
     </div>
     <ul>
-      <li><span><span class="n">№ 4</span> · <span data-i18n="soon2">כרטיס יום הולדת אינטראקטיבי</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
-      <li><span><span class="n">№ 5</span> · <span data-i18n="soon4">חלוקת חשבון במסעדה</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
+      <li><span><span class="n">№ 5</span> · <span data-i18n="soon2">כרטיס יום הולדת אינטראקטיבי</span></span><span class="soon" data-i18n="soonTag">בקרוב</span></li>
     </ul>
     <div class="total"><span data-i18n="totalLabel">סך הכול לתשלום</span><span data-i18n="totalValue">0 ₪</span></div>
   </section>
@@ -536,6 +615,18 @@
       chip1:"אתר חדש בכל סרטון", chip2:"חינם לגמרי", chip3:"הקהל בוחר את הבא",
       navTool1:"🎁 הפתעת גירוד", navNo1:"כלי מס׳ 1", navTool2:"🎡 מה אוכלים היום?", navNo2:"כלי מס׳ 2",
       navTool3:"🧾 מחשבון פיצויים", navNo3:"כלי מס׳ 3", toTool3:"🧾 לכלי מס׳ 3 — מחשבון פיצויים ↓",
+      navTool4:"🍽️ חלוקת חשבון", navNo4:"כלי מס׳ 4", toTool4:"🍽️ לכלי מס׳ 4 — חלוקת חשבון ↓",
+      billNo:"כלי מס׳ 4", billTitle:"חלוקת חשבון במסעדה",
+      billSub:"סוף הארוחה, הוויכוח הקבוע: כמה כל אחד שם? מכניסים את החשבון, בוחרים טיפ — וכל אחד יודע בדיוק כמה לשלם. את הסיכום שולחים לוואטסאפ של הקבוצה.",
+      billAmountLabel:"סכום החשבון (₪)", billTipLabel:"כמה טיפ?", billCustomPh:"או אחוז אחר…",
+      billDinersLabel:"כמה סועדים?", billCalcBtn:"חשבו כמה כל אחד שם",
+      billFormHint:"כל החישוב קורה אצלכם בדפדפן — שום נתון לא נשלח לשום מקום.",
+      billPerLabel:"כל אחד שם", billRowSub:"החשבון", billRowTip:"טיפ", billRowTotal:"סך הכול", billRowDiners:"מספר סועדים",
+      billTipFmt:"טיפ ({pct}%)",
+      billRoundFmt:"הסכום לכל אחד מעוגל לשקל הקרוב — יחד נאספים {collected} ₪, הפרש של {diff} ₪ מהסך הכולל.",
+      billError:"הכניסו סכום חשבון כדי לחשב.",
+      billNote:"🍽️ הטיפ המקובל במסעדות בישראל הוא 10%–15%. הסכום לכל אחד מעוגל לשקל הקרוב, כדי שאף אחד לא יתחיל לחפש מטבעות.",
+      billWaText:"חילקנו את החשבון במסעדה 🍽️ החשבון יצא {bill} ₪, טיפ {tip} ₪, סך הכול {total} ₪ — כל אחד שם {per} ₪! חשבו גם אתם בחינם: ",
       sevNo:"כלי מס׳ 3", sevTitle:"מחשבון פיצויי פיטורים",
       sevSub:"פוטרתם? בודקים בכמה שניות כמה פיצויים מגיעים לכם בערך — כמה כבר נצבר בקופה, וכמה המעסיק צריך להשלים.",
       sevSalaryLabel:"שכר חודשי ברוטו אחרון (₪)", sevStartLabel:"תאריך תחילת עבודה", sevEndLabel:"תאריך סיום עבודה",
@@ -594,6 +685,18 @@
       chip1:"A new site every video", chip2:"Completely free", chip3:"The audience picks the next one",
       navTool1:"🎁 Scratch Surprise", navNo1:"Tool № 1", navTool2:"🎡 What are we eating?", navNo2:"Tool № 2",
       navTool3:"🧾 Severance Calculator", navNo3:"Tool № 3", toTool3:"🧾 To Tool № 3 — Severance Calculator ↓",
+      navTool4:"🍽️ Bill Splitter", navNo4:"Tool № 4", toTool4:"🍽️ To Tool № 4 — Bill Splitter ↓",
+      billNo:"Tool № 4", billTitle:"Restaurant Bill Splitter",
+      billSub:"End of the meal, the usual argument: how much does everyone put in? Enter the bill, pick a tip — and everyone knows exactly what to pay. Send the summary to the group chat.",
+      billAmountLabel:"Bill total (₪)", billTipLabel:"How much tip?", billCustomPh:"Or another %…",
+      billDinersLabel:"How many diners?", billCalcBtn:"Split the bill",
+      billFormHint:"Everything is calculated in your browser — no data is sent anywhere.",
+      billPerLabel:"Each person pays", billRowSub:"The bill", billRowTip:"Tip", billRowTotal:"Grand total", billRowDiners:"Diners",
+      billTipFmt:"Tip ({pct}%)",
+      billRoundFmt:"The per-person amount is rounded to the nearest shekel — together that's ₪{collected}, a difference of ₪{diff} from the total.",
+      billError:"Enter the bill total to calculate.",
+      billNote:"🍽️ The usual tip in Israeli restaurants is 10%–15%. The per-person amount is rounded to the nearest shekel, so nobody has to hunt for coins.",
+      billWaText:"We split the restaurant bill 🍽️ The bill was ₪{bill}, tip ₪{tip}, total ₪{total} — each of us pays ₪{per}! Try it free: ",
       sevNo:"Tool № 3", sevTitle:"Severance Pay Calculator",
       sevSub:"Got laid off? Check in seconds roughly how much severance you're owed — how much is already in your fund, and how much your employer still has to top up.",
       sevSalaryLabel:"Last monthly gross salary (₪)", sevStartLabel:"Start date", sevEndLabel:"End date",
@@ -1158,6 +1261,92 @@
     $("sevResult").scrollIntoView({behavior:"smooth", block:"nearest"});
   });
 
+  /* ---------- tool #4: restaurant bill splitter ---------- */
+  var billState = null;   /* last computed result, so language toggle can re-render */
+  var billTipPct = 12;    /* selected tip preset */
+  var billDiners = 4;
+
+  function billTip(){
+    var custom = $("tipCustom").value;
+    if (custom !== "" && !isNaN(parseFloat(custom))) return Math.max(0, parseFloat(custom));
+    return billTipPct;
+  }
+  function billRender(){
+    $("dinersCount").textContent = billDiners;
+    if (!billState) return;
+    var r = billState;
+    $("billPer").textContent = sevFmt(r.per);
+    $("billRowSubV").textContent = sevFmt(r.bill);
+    $("billRowTipLbl").textContent = t("billTipFmt").replace("{pct}", r.pct);
+    $("billRowTipV").textContent = sevFmt(r.tip);
+    $("billRowTotalV").textContent = sevFmt(r.total);
+    $("billRowDinersV").textContent = r.diners;
+    var collected = r.per * r.diners;
+    var diff = Math.abs(collected - Math.round(r.total));
+    if (diff > 0){
+      $("billRoundNote").hidden = false;
+      $("billRoundNote").textContent = t("billRoundFmt")
+        .replace("{collected}", collected.toLocaleString("he-IL"))
+        .replace("{diff}", diff.toLocaleString("he-IL"));
+    } else {
+      $("billRoundNote").hidden = true;
+    }
+    var base = location.href.split("#")[0];
+    var wa = t("billWaText")
+      .replace("{bill}", Math.round(r.bill).toLocaleString("he-IL"))
+      .replace("{tip}", Math.round(r.tip).toLocaleString("he-IL"))
+      .replace("{total}", Math.round(r.total).toLocaleString("he-IL"))
+      .replace("{per}", r.per.toLocaleString("he-IL")) + base + "#tool4";
+    $("billWhatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(wa);
+  }
+  function billCalc(){
+    var bill = parseFloat($("billAmount").value);
+    if (!(bill > 0)) return false;
+    var pct = billTip();
+    var tip = bill * pct / 100;
+    var total = bill + tip;
+    var per = Math.round(total / billDiners);   /* rounded to the nearest shekel */
+    billState = { bill: bill, pct: pct, tip: tip, total: total, per: per, diners: billDiners };
+    $("billResult").hidden = false;
+    billRender();
+    return true;
+  }
+  $("tipPicker").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-tip]");
+    if (!btn) return;
+    billTipPct = parseFloat(btn.getAttribute("data-tip"));
+    $("tipCustom").value = "";
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    if (billState) billCalc();
+  });
+  $("tipCustom").addEventListener("input", function(){
+    if (this.value !== ""){
+      Array.prototype.forEach.call($("tipPicker").querySelectorAll("button"), function(b){
+        b.setAttribute("aria-pressed", "false");
+      });
+    }
+    if (billState) billCalc();
+  });
+  $("dinersMinus").addEventListener("click", function(){
+    if (billDiners > 2){ billDiners--; if (billState) billCalc(); else billRender(); }
+  });
+  $("dinersPlus").addEventListener("click", function(){
+    if (billDiners < 30){ billDiners++; if (billState) billCalc(); else billRender(); }
+  });
+  $("billAmount").addEventListener("input", function(){ if (billState) billCalc(); });
+  $("billForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (!billCalc()){
+      $("billResult").hidden = true;
+      billState = null;
+      alert(t("billError"));
+      return;
+    }
+    $("billResult").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+
   /* ---------- language toggle ---------- */
   function applyLang(next){
     lang = next;
@@ -1184,6 +1373,7 @@
     }
     wheelOnLang();
     sevRender();
+    billRender();
   }
   $("langBtn").addEventListener("click", function(){
     applyLang(lang === "he" ? "en" : "he");
